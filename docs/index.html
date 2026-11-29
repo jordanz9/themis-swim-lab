@@ -660,6 +660,21 @@ body::after { content: ""; position: fixed; z-index: 0; pointer-events: none; le
 main { position: relative; z-index: 1; }
 @media print { body::after { display: none; } }
 @media (max-width: 520px) { .blk-h { gap: 6px; } .blk-h .blk-n { flex: 0 0 auto; max-width: 46%; } .blk-h .blk-m { font-size: 13px; } .blk-h .ck { font-size: 11.5px; min-width: 0; overflow: hidden; text-overflow: clip; } .blk-h .gap { font-size: 11px; } .blk-h .fish { width: 25px; height: 16px; } }
+
+/* ---- profile order, data connection form, demo banner */
+details.card > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "▾"; color: var(--muted); font-size: 16px; }
+details.card[open] > summary::after { content: "▴"; }
+details.card > summary h2 { margin: 0; }
+details.card[open] > summary { margin-bottom: 10px; }
+#ghcard .tokrow { display: flex; gap: 8px; align-items: stretch; }
+#ghcard #gh-token { flex: 1 1 auto; min-width: 0; height: 52px; font-size: 17px; letter-spacing: .04em; }
+#ghcard .adv { margin: 4px 0 8px; }
+#ghcard .adv summary { cursor: pointer; }
+.note.ok { border-left-color: var(--good); }
+.demo-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--sky); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; }
+.demo-b .btn { flex: none; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -701,7 +716,7 @@ main { position: relative; z-index: 1; }
 <nav class="bnav" id="bnav" aria-label="Sections" hidden></nav>
 <noscript><p style="padding:16px">Themis Swim LAB needs JavaScript.</p></noscript>
 <script>
-window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (b4bd3e97)", "build": "b4bd3e97", "notebook": true, "demo": "2026-01-05"};
+window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (865f3734)", "build": "865f3734", "notebook": true, "demo": "2026-01-05"};
 </script>
 <script>
 /* store.js */
@@ -1074,10 +1089,14 @@ window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (b4bd3e9
 
   // ---- the user interface: a card in Profile and a small status mark in the header
   var TXT = {
-    en: { h: 'Data connection', intro: 'Without a connection the app shows a demo plan and keeps the records on this device only. Connected to a private GitHub repository it loads the real plan and stores the records there.', owner: 'Account (owner)', repo: 'Private repository', branch: 'Branch', token: 'Access token (fine-grained)', tokh: 'For the private repository only, permission Contents: Read and write. It stays on this device only.', go: 'Connect', wait: 'Checking…', need: 'Fill in the account, the repository and the token.', e401: 'GitHub did not accept the token (401). Check that it has not expired.', e404: 'Repository not found, or the token has no access to it (403/404).', eother: 'GitHub answered with an error. Try again.', offline: 'No network: it will sync when the device is online again.', on: 'Connected', tok: 'Token', tokv: 'stored on this device only', plan: 'Plan updated', never: 'not loaded yet', st: 'Records', ok: 'synced', pend: 'pending', busy: 'syncing…', refresh: 'Refresh', off: 'Disconnect', offq: 'Sure? This deletes the token and the private data from the device', offp: 'records not uploaded yet will stay here only', yes: 'Yes, disconnect', no: 'Cancel', last: 'Last sync', bad: 'error' }
+    en: { h: 'Data connection', intro: 'Without a connection the app shows a demo plan and keeps the records on this device only. Connected to a private GitHub repository it loads the real plan and stores the records there.', owner: 'Account (owner)', repo: 'Private repository', branch: 'Branch', token: 'Access token (fine-grained)', tokh: 'For the private repository only, permission Contents: Read and write. It stays on this device only.', go: 'Connect', wait: 'Checking…', adv: 'Advanced', paste: 'Paste', nonet: 'No internet connection. Try again when the phone is online.', okline: 'Connected — plan loaded', okwait: 'Connected — loading the plan…', need: 'Fill in the account, the repository and the token.', e401: 'Wrong token: GitHub did not accept it (401). Copy it again, or make a new one if it has expired.', e404: 'No access to this repository: check the account and repository names, and that the token was made for this repository (403/404).', eother: 'GitHub answered with an error. Try again.', offline: 'No network: it will sync when the device is online again.', on: 'Connected', tok: 'Token', tokv: 'stored on this device only', plan: 'Plan updated', never: 'not loaded yet', st: 'Records', ok: 'synced', pend: 'pending', busy: 'syncing…', refresh: 'Refresh', off: 'Disconnect', offq: 'Sure? This deletes the token and the private data from the device', offp: 'records not uploaded yet will stay here only', yes: 'Yes, disconnect', no: 'Cancel', last: 'Last sync', bad: 'error' }
   };
   function lang() { return window.TSLApp ? window.TSLApp.lang() : 'en'; }
-  function txt(lg) { return (lg === 'el' && G.el && G.el.gh) || TXT.en; }   // Greek texts of this card come with the locale file
+  function txt(lg) { return lg === 'el' && G.el && G.el.gh ? Object.assign({}, TXT.en, G.el.gh) : TXT.en; }
+  function guess() {   // the site address says where the data is: <owner>.github.io/<site>/ -> owner, <site>-data
+    var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname || ''), seg = (location.pathname || '').split('/').filter(Boolean)[0] || '';
+    return m ? { owner: m[1], repo: seg && !/\.html?$/i.test(seg) ? seg + '-data' : '' } : { owner: '', repo: '' };
+  }   // Greek texts of this card come with the locale file
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function when(isoT) { if (!isoT) return ''; var d = new Date(isoT), p = function (n) { return String(n).padStart(2, '0'); }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function statusText(t) {
@@ -1090,16 +1109,17 @@ window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (b4bd3e9
   G.card = function (lg) {
     var t = txt(lg), h = '<div class="card" id="ghcard"><h2>' + t.h + '</h2>';
     if (!cfg) {
-      var f = state.form || {};
+      var f = state.form || guess(), canPaste = !!(navigator.clipboard && navigator.clipboard.readText);
       h += '<div class="calc">' + t.intro + '</div>';
       h += '<div class="grid2"><div class="fld"><label for="gh-owner">' + t.owner + '</label><input type="text" id="gh-owner" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.owner || '') + '"></div>';
       h += '<div class="fld"><label for="gh-repo">' + t.repo + '</label><input type="text" id="gh-repo" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.repo || '') + '"></div>';
-      h += '<div class="fld"><label for="gh-branch">' + t.branch + '</label><input type="text" id="gh-branch" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.branch || 'main') + '"></div></div>';
-      h += '<div class="fld"><label for="gh-token">' + t.token + '</label><input type="password" id="gh-token" autocomplete="off" autocapitalize="none" spellcheck="false" value=""><span class="calc">' + t.tokh + '</span></div>';
+      h += '</div><details class="calc adv"' + (state.adv ? ' open' : '') + '><summary>' + t.adv + '</summary><div class="fld"><label for="gh-branch">' + t.branch + '</label><input type="text" id="gh-branch" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.branch || 'main') + '"></div></details>';
+      h += '<div class="fld"><label for="gh-token">' + t.token + '</label><span class="tokrow"><input type="password" id="gh-token" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="">' + (canPaste ? '<button type="button" class="btn" data-gh="paste">' + t.paste + '</button>' : '') + '</span><span class="calc">' + t.tokh + '</span></div>';
       h += '<div class="row"><button type="button" class="btn pri" data-gh="connect"' + (state.checking ? ' disabled' : '') + '>' + (state.checking ? t.wait : t.go) + '</button></div>';
       h += '<div class="save' + (state.msg ? ' err' : '') + '" role="status">' + (state.msg ? esc(t[state.msg] || state.msg) : '') + '</div>';
     } else {
       var s = G.status();
+      h += '<div class="note ok" id="ghok">' + (s.planAt ? t.okline + ' ' + when(s.planAt) : t.okwait) + '</div>';
       h += '<dl class="kv"><dt>' + t.on + '</dt><dd>' + esc(cfg.owner + '/' + cfg.repo + ' · ' + cfg.branch) + '</dd><dt>' + t.tok + '</dt><dd>•••••••• (' + t.tokv + ')</dd><dt>' + t.plan + '</dt><dd>' + (s.planAt ? when(s.planAt) : t.never) + '</dd><dt>' + t.st + '</dt><dd id="ghst" class="' + (s.error ? 'td' : s.pending || s.offline ? '' : 'tu') + '">' + esc(statusText(t)) + '</dd>' + (s.last ? '<dt>' + t.last + '</dt><dd>' + when(s.last) + '</dd>' : '') + '</dl>';
       if (state.ask) h += '<div class="note warn">' + t.offq + (s.pending ? ' · ' + s.pending + ' ' + t.offp : '') + '.</div><div class="row"><button type="button" class="btn danger" data-gh="off2">' + t.yes + '</button><button type="button" class="btn" data-gh="cancel">' + t.no + '</button></div>';
       else h += '<div class="row"><button type="button" class="btn pri" data-gh="refresh"' + (s.busy ? ' disabled' : '') + '>' + t.refresh + '</button><button type="button" class="btn" data-gh="off">' + t.off + '</button></div>';
@@ -1119,7 +1139,7 @@ window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (b4bd3e9
   }
   function connect() {
     var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
-    var c = { owner: v('gh-owner').replace(/^@/, ''), repo: v('gh-repo'), branch: v('gh-branch') || 'main', token: v('gh-token') };
+    var c = { owner: v('gh-owner').replace(/^@/, ''), repo: v('gh-repo'), branch: v('gh-branch') || 'main', token: v('gh-token').replace(/\s+/g, '') };   // a pasted token may carry spaces or line breaks
     state.form = { owner: c.owner, repo: c.repo, branch: c.branch };
     var m = /github\.com\/([^/\s]+)\/([^/\s#?]+)/.exec(c.repo); if (m) { c.owner = c.owner || m[1]; c.repo = m[2].replace(/\.git$/, ''); }
     if (!c.owner || !c.repo || !c.token) { state.msg = 'need'; redraw(); return; }
@@ -1128,17 +1148,19 @@ window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (b4bd3e9
       cfg = c; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
       state.checking = false; state.form = null; state.msg = ''; started = null;
       return openKv().then(function () { badge(); redraw(); return pull(); }).then(uploadLocal).then(flush);
-    }, function (e) { state.checking = false; state.msg = why(e); redraw(); });
+    }, function (e) { state.checking = false; state.msg = e && e.offline ? 'nonet' : why(e); redraw(); });
   }
   function disconnect() {
     cfg = null; try { localStorage.removeItem(KEY); } catch (e) {}
     mem = { data: {}, meta: { data: {}, rec: {} }, queue: [] }; G.priv = null; G.el = null; state.ask = false; state.err = ''; state.offline = false; state.last = null; started = null;
     kvClear().then(function () { badge(); if (window.TSLApp) window.TSLApp.reload(); });
   }
+  document.addEventListener('toggle', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('adv')) state.adv = ev.target.open; }, true);
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-gh]'); if (!t) return;
     var a = t.dataset.gh;
     if (a === 'connect') connect();
+    else if (a === 'paste') { try { navigator.clipboard.readText().then(function (x) { var e = document.getElementById('gh-token'); if (e && x) { e.value = String(x).replace(/\s+/g, ''); e.focus(); } }, function () {}); } catch (e) {} }
     else if (a === 'refresh') { sync(); redraw(); }
     else if (a === 'off') { state.ask = true; redraw(); }
     else if (a === 'cancel') { state.ask = false; redraw(); }
@@ -1184,7 +1206,7 @@ S.el = EL ? EL.S : {};
 Object.assign(S.en, { quiz: 'Meet-weekend questionnaire', quizM: 'Questionnaire', quizS: 'Quiz', prof: 'Profile', libS: 'Sets', my: 'My results', myS: 'Results', coach: 'Coach', grp: 'GROUP', phase: 'Phase',
   who_q: 'Who is using the app?', who_p: 'Pick once; change it any time under "Profile".', coachbtn: 'I am the coach', coachsub: 'All athletes, logging, reports, set library', coachini: 'T', athbtn: 'I am an athlete', pickname: 'pick your name', athsub: "Today's session, the questionnaire, my results",
   gatenote: 'This only changes what you see. It is not a password and does not protect data.',
-  s_dist: 'Distance', s_time: 'Time', s_target: 'Target', s_equip: 'Equipment', v_sets: 'Sets', v_stats: 'Stats', tg_lab: 'Targets', note_i: 'note', so2_lab: 'M·AM', more: 'more', less: 'less', gap_lab: 'rest', hard_set: 'hard set', easy_set: 'easy set', sw_rng: 'outside the volume range of the group', sw_tot: 'Session total with this swap', sw_warn: 'not a multiple of 100 m (50 m pool)', rec_open: 'open', rec_none: 'nothing recorded', rec_times: 'times', st_h: 'Stats', st_zone: 'By zone', st_stroke: 'By stroke', st_kind: 'By type', st_note: 'Computed from the set lines, with the coach\'s swaps applied.', st_nz: 'No zone', st_un: 'Not read', st_ns: 'Not stated', st_mixed: 'Combined', st_free: 'Free', st_back: 'Back', st_breast: 'Breast', st_fly: 'Fly', st_im: 'IM', st_ch: 'Choice', st_swim: 'Swim', st_kick: 'Kick', st_pull: 'Pull', st_drill: 'Drill', zW: 'White', zP: 'Pink', zR: 'Red', zB: 'Blue', zV: 'Purple', zG: 'Green', s_timed: 'We time', s_main: 'Main set', s_noeq: 'Just the basics: cap and goggles.',
+  s_dist: 'Distance', s_time: 'Time', s_target: 'Target', s_equip: 'Equipment', v_sets: 'Sets', v_stats: 'Stats', tg_lab: 'Targets', note_i: 'note', so2_lab: 'M·AM', more: 'more', less: 'less', gap_lab: 'rest', p_pin_opt: 'Coach PIN (optional)', pin_plain: 'Optional lock: when you hand the phone to a swimmer in athlete view, the PIN is needed to return to the coach view.', demo_line: 'Demo plan — connect your data', demo_btn: 'Connect', hard_set: 'hard set', easy_set: 'easy set', sw_rng: 'outside the volume range of the group', sw_tot: 'Session total with this swap', sw_warn: 'not a multiple of 100 m (50 m pool)', rec_open: 'open', rec_none: 'nothing recorded', rec_times: 'times', st_h: 'Stats', st_zone: 'By zone', st_stroke: 'By stroke', st_kind: 'By type', st_note: 'Computed from the set lines, with the coach\'s swaps applied.', st_nz: 'No zone', st_un: 'Not read', st_ns: 'Not stated', st_mixed: 'Combined', st_free: 'Free', st_back: 'Back', st_breast: 'Breast', st_fly: 'Fly', st_im: 'IM', st_ch: 'Choice', st_swim: 'Swim', st_kick: 'Kick', st_pull: 'Pull', st_drill: 'Drill', zW: 'White', zP: 'Pink', zR: 'Red', zB: 'Blue', zV: 'Purple', zG: 'Green', s_timed: 'We time', s_main: 'Main set', s_noeq: 'Just the basics: cap and goggles.',
   eq_fins: 'Fins', eq_snorkel: 'Snorkel', eq_paddles: 'Paddles', eq_pull: 'Pull-buoy', eq_board: 'Kickboard', eq_band: 'Knee band', eq_chute: 'Parachute', eq_suit: 'Racing suit',
   p_role: 'Who is using the app', p_lang: 'Language', p_data: 'My data', where_loc: 'Entries stay on this device only and are not uploaded anywhere. To send them to the coach or move them to another device, export them.', where_mem: 'This browser does not allow storage: entries will be lost when the page closes. Export before you close it.', where_none: 'Read only: there is no write access to the database of this page.',
   exp: 'Export', exph: 'Makes a copy of every entry as text. Send it any way you like, or keep it as a backup.', mkexp: 'Create a copy', copy: 'Copy', copied: 'Copied.', copyfail: 'Copying was not allowed: the text is selected, copy it by hand.', share: 'Send…', nodata: 'Nothing has been recorded yet.', nrec: '{n} entries',
@@ -1687,7 +1709,8 @@ function viewDay() {
   if (sess.length && !ath) h += condHtml(d);
   if (day.gym) h += '<div class="gym">' + boldNames(day.gym) + '</div>';
   h += '<div class="motto">“' + esc(day.motto) + '”</div></div>';
-  return h;
+  var demoB = window.ThemisGitHub && !window.ThemisGitHub.connected() && st.role !== 'athlete' ? '<div class="demo-b"><span>' + T('demo_line') + '</span><a class="btn sm pri" href="#connect">' + T('demo_btn') + '</a></div>' : '';
+  return demoB + h;
 }
 function sessM(d, s, w) {  // metres of the session with the coach's swaps applied
   var m = A(s, w).m; var sw = getLog(d, s.s, w).swap || {};
@@ -1997,8 +2020,8 @@ function viewGate() { return '<div class="gate"><h1>' + T('who_q') + '</h1><p>' 
 function canShare() { return Store.backend === 'local' && (Store.isNative() || typeof navigator.share === 'function'); }
 function viewProfile() {
   var loc = Store.backend === 'local', where = Store.backend === 'hosted' ? 'where_art' : loc ? (Store.durable === 'memory' ? 'where_mem' : 'where_loc') : 'where_none', dis = db ? '' : ' disabled';
-  var h = '<div class="card"><h2>' + T('p_role') + '</h2><div class="pick">' + roleBtns() + '</div><div class="calc">' + T('gatenote') + '</div></div>';
-  if (st.role === 'coach') h += '<div class="card"><h2>' + T('p_pin') + '</h2><div class="calc">' + T('pin_note') + '</div>' + '<div class="calc">' + T('pin_none') + '</div>' + (pinSet() ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_change') + '</button><button class="btn" data-act="pinoff">' + T('pin_off') + '</button></div>' : Store.writable ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_on') + '</button></div>' : '') + '<details class="calc"><summary>' + T('pin_forgot') + '</summary><p>' + T(Store.backend === 'hosted' ? 'pin_forgot_art' : 'pin_forgot_app') + '</p></details></div>';
+  var h = (window.ThemisGitHub && st.role === 'coach' ? window.ThemisGitHub.card(st.lg) : '') + '<div class="card"><h2>' + T('p_role') + '</h2><div class="pick">' + roleBtns() + '</div><div class="calc">' + T('gatenote') + '</div></div>', pinCard = '';
+  if (st.role === 'coach') pinCard = '<details class="card pinbox"' + (st.pinOpen ? ' open' : '') + '><summary><h2>' + T('p_pin_opt') + '</h2></summary><div class="calc">' + T('pin_plain') + '</div><div class="calc">' + T('pin_note') + '</div>' + '<div class="calc">' + T('pin_none') + '</div>' + (pinSet() ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_change') + '</button><button class="btn" data-act="pinoff">' + T('pin_off') + '</button></div>' : Store.writable ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_on') + '</button></div>' : '') + '<details class="calc"><summary>' + T('pin_forgot') + '</summary><p>' + T(Store.backend === 'hosted' ? 'pin_forgot_art' : 'pin_forgot_app') + '</p></details></details>';
   if (EL) h += '<div class="card"><h2>' + T('p_lang') + '</h2><div><span class="seg"><button type="button" data-act="lang" data-v="el" class="' + (st.lg === 'el' ? 'on' : '') + '">' + esc(EL.langname) + '</button><button type="button" data-act="lang" data-v="en" class="' + (st.lg === 'en' ? 'on' : '') + '">English</button></span></div></div>';
   h += '<div class="card"><h2>' + T('p_data') + '</h2><div class="note' + (where === 'where_mem' ? ' warn' : '') + '">' + T(where) + '</div>';
   h += '<div class="fld"><span class="lab">' + T('exp') + '</span><span class="calc">' + T(st.role === 'athlete' ? 'ownexp' : 'exph') + '</span></div><div class="row"><button class="btn pri" data-act="mkexp">' + T('mkexp') + '</button>';
@@ -2011,7 +2034,7 @@ function viewProfile() {
   if (loc) h += '<div class="row"><button class="btn danger" data-act="wipe">' + (st.ask === 'wipe' ? T('wipeq') : T('wipe')) + '</button></div>';
   }
   h += '<div class="save' + (st.ioErr ? ' err' : '') + '" id="iomsg" role="status">' + esc(st.ioMsg || '') + '</div></div>';
-  if (window.ThemisGitHub && st.role === 'coach') h += window.ThemisGitHub.card(st.lg);
+  h += pinCard;
   var ds = plan().days, stn = Store.backend === 'hosted' ? 'st_art' : loc ? (Store.durable === 'idb' ? 'st_idb' : Store.durable === 'ls' ? 'st_ls' : 'st_mem') : 'st_none';
   h += '<div class="card"><h2>' + T('about') + '</h2><dl class="kv"><dt>Themis Swim LAB</dt><dd>' + T('ver') + ' ' + esc(BUILD.version || '') + '</dd><dt>' + T('planrange') + '</dt><dd>' + dmy(ds[0].d) + ' – ' + dmy(ds[ds.length - 1].d) + '</dd><dt>' + T('storage') + '</dt><dd>' + T(stn) + '</dd></dl><div class="calc">' + T('privline') + '</div></div>';
   return h;
@@ -2122,12 +2145,15 @@ document.addEventListener('pointermove', function (ev) {
 });
 function clampDate(d) { var ds = plan().days; if (d < ds[0].d) return ds[0].d; if (d > ds[ds.length - 1].d) return ds[ds.length - 1].d; return d; }
 function route() {
-  var h = (location.hash || '').replace('#', ''), ok = st.role === 'athlete' ? ['day', 'athletes', 'profile'] : ['day', 'athletes', 'reports', 'library', 'profile'], v = ok.indexOf(h) >= 0 ? h : 'day';
+  var h = (location.hash || '').replace('#', ''), toConn = h === 'connect' && !!window.ThemisGitHub; if (toConn) h = 'profile';
+  var ok = st.role === 'athlete' ? ['day', 'athletes', 'profile'] : ['day', 'athletes', 'reports', 'library', 'profile'], v = ok.indexOf(h) >= 0 ? h : 'day';
   if (st.role === 'athlete') st.who = st.me;
   if (v !== st.view) { st.view = v; var hb = document.getElementById('hdbig'); window.scrollTo(0, Math.min(window.scrollY, hb ? hb.offsetHeight : 0)); }   // new section starts at its top, header stays collapsed
   render();
+  if (toConn) setTimeout(function () { var c = document.getElementById('ghcard'), hd = document.getElementById('hd'); if (c) { window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 0) - 8)); var t = document.getElementById('gh-token'); if (t) try { t.focus({ preventScroll: true }); } catch (e) {} } }, 60);
 }
 window.addEventListener('hashchange', route);
+document.addEventListener('toggle', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('pinbox')) st.pinOpen = ev.target.open; }, true);
 function loadPlan() {
   var lg = st.lg; if (PLAN[lg]) { route(); return; }
   getJson('plan-' + lg + '.json').then(function (j) {

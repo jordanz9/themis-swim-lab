@@ -187,10 +187,14 @@
 
   // ---- the user interface: a card in Profile and a small status mark in the header
   var TXT = {
-    en: { h: 'Data connection', intro: 'Without a connection the app shows a demo plan and keeps the records on this device only. Connected to a private GitHub repository it loads the real plan and stores the records there.', owner: 'Account (owner)', repo: 'Private repository', branch: 'Branch', token: 'Access token (fine-grained)', tokh: 'For the private repository only, permission Contents: Read and write. It stays on this device only.', go: 'Connect', wait: 'Checking…', need: 'Fill in the account, the repository and the token.', e401: 'GitHub did not accept the token (401). Check that it has not expired.', e404: 'Repository not found, or the token has no access to it (403/404).', eother: 'GitHub answered with an error. Try again.', offline: 'No network: it will sync when the device is online again.', on: 'Connected', tok: 'Token', tokv: 'stored on this device only', plan: 'Plan updated', never: 'not loaded yet', st: 'Records', ok: 'synced', pend: 'pending', busy: 'syncing…', refresh: 'Refresh', off: 'Disconnect', offq: 'Sure? This deletes the token and the private data from the device', offp: 'records not uploaded yet will stay here only', yes: 'Yes, disconnect', no: 'Cancel', last: 'Last sync', bad: 'error' }
+    en: { h: 'Data connection', intro: 'Without a connection the app shows a demo plan and keeps the records on this device only. Connected to a private GitHub repository it loads the real plan and stores the records there.', owner: 'Account (owner)', repo: 'Private repository', branch: 'Branch', token: 'Access token (fine-grained)', tokh: 'For the private repository only, permission Contents: Read and write. It stays on this device only.', go: 'Connect', wait: 'Checking…', adv: 'Advanced', paste: 'Paste', nonet: 'No internet connection. Try again when the phone is online.', okline: 'Connected — plan loaded', okwait: 'Connected — loading the plan…', need: 'Fill in the account, the repository and the token.', e401: 'Wrong token: GitHub did not accept it (401). Copy it again, or make a new one if it has expired.', e404: 'No access to this repository: check the account and repository names, and that the token was made for this repository (403/404).', eother: 'GitHub answered with an error. Try again.', offline: 'No network: it will sync when the device is online again.', on: 'Connected', tok: 'Token', tokv: 'stored on this device only', plan: 'Plan updated', never: 'not loaded yet', st: 'Records', ok: 'synced', pend: 'pending', busy: 'syncing…', refresh: 'Refresh', off: 'Disconnect', offq: 'Sure? This deletes the token and the private data from the device', offp: 'records not uploaded yet will stay here only', yes: 'Yes, disconnect', no: 'Cancel', last: 'Last sync', bad: 'error' }
   };
   function lang() { return window.TSLApp ? window.TSLApp.lang() : 'en'; }
-  function txt(lg) { return (lg === 'el' && G.el && G.el.gh) || TXT.en; }   // Greek texts of this card come with the locale file
+  function txt(lg) { return lg === 'el' && G.el && G.el.gh ? Object.assign({}, TXT.en, G.el.gh) : TXT.en; }
+  function guess() {   // the site address says where the data is: <owner>.github.io/<site>/ -> owner, <site>-data
+    var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname || ''), seg = (location.pathname || '').split('/').filter(Boolean)[0] || '';
+    return m ? { owner: m[1], repo: seg && !/\.html?$/i.test(seg) ? seg + '-data' : '' } : { owner: '', repo: '' };
+  }   // Greek texts of this card come with the locale file
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function when(isoT) { if (!isoT) return ''; var d = new Date(isoT), p = function (n) { return String(n).padStart(2, '0'); }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function statusText(t) {
@@ -203,16 +207,17 @@
   G.card = function (lg) {
     var t = txt(lg), h = '<div class="card" id="ghcard"><h2>' + t.h + '</h2>';
     if (!cfg) {
-      var f = state.form || {};
+      var f = state.form || guess(), canPaste = !!(navigator.clipboard && navigator.clipboard.readText);
       h += '<div class="calc">' + t.intro + '</div>';
       h += '<div class="grid2"><div class="fld"><label for="gh-owner">' + t.owner + '</label><input type="text" id="gh-owner" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.owner || '') + '"></div>';
       h += '<div class="fld"><label for="gh-repo">' + t.repo + '</label><input type="text" id="gh-repo" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.repo || '') + '"></div>';
-      h += '<div class="fld"><label for="gh-branch">' + t.branch + '</label><input type="text" id="gh-branch" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.branch || 'main') + '"></div></div>';
-      h += '<div class="fld"><label for="gh-token">' + t.token + '</label><input type="password" id="gh-token" autocomplete="off" autocapitalize="none" spellcheck="false" value=""><span class="calc">' + t.tokh + '</span></div>';
+      h += '</div><details class="calc adv"' + (state.adv ? ' open' : '') + '><summary>' + t.adv + '</summary><div class="fld"><label for="gh-branch">' + t.branch + '</label><input type="text" id="gh-branch" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(f.branch || 'main') + '"></div></details>';
+      h += '<div class="fld"><label for="gh-token">' + t.token + '</label><span class="tokrow"><input type="password" id="gh-token" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="">' + (canPaste ? '<button type="button" class="btn" data-gh="paste">' + t.paste + '</button>' : '') + '</span><span class="calc">' + t.tokh + '</span></div>';
       h += '<div class="row"><button type="button" class="btn pri" data-gh="connect"' + (state.checking ? ' disabled' : '') + '>' + (state.checking ? t.wait : t.go) + '</button></div>';
       h += '<div class="save' + (state.msg ? ' err' : '') + '" role="status">' + (state.msg ? esc(t[state.msg] || state.msg) : '') + '</div>';
     } else {
       var s = G.status();
+      h += '<div class="note ok" id="ghok">' + (s.planAt ? t.okline + ' ' + when(s.planAt) : t.okwait) + '</div>';
       h += '<dl class="kv"><dt>' + t.on + '</dt><dd>' + esc(cfg.owner + '/' + cfg.repo + ' · ' + cfg.branch) + '</dd><dt>' + t.tok + '</dt><dd>•••••••• (' + t.tokv + ')</dd><dt>' + t.plan + '</dt><dd>' + (s.planAt ? when(s.planAt) : t.never) + '</dd><dt>' + t.st + '</dt><dd id="ghst" class="' + (s.error ? 'td' : s.pending || s.offline ? '' : 'tu') + '">' + esc(statusText(t)) + '</dd>' + (s.last ? '<dt>' + t.last + '</dt><dd>' + when(s.last) + '</dd>' : '') + '</dl>';
       if (state.ask) h += '<div class="note warn">' + t.offq + (s.pending ? ' · ' + s.pending + ' ' + t.offp : '') + '.</div><div class="row"><button type="button" class="btn danger" data-gh="off2">' + t.yes + '</button><button type="button" class="btn" data-gh="cancel">' + t.no + '</button></div>';
       else h += '<div class="row"><button type="button" class="btn pri" data-gh="refresh"' + (s.busy ? ' disabled' : '') + '>' + t.refresh + '</button><button type="button" class="btn" data-gh="off">' + t.off + '</button></div>';
@@ -232,7 +237,7 @@
   }
   function connect() {
     var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
-    var c = { owner: v('gh-owner').replace(/^@/, ''), repo: v('gh-repo'), branch: v('gh-branch') || 'main', token: v('gh-token') };
+    var c = { owner: v('gh-owner').replace(/^@/, ''), repo: v('gh-repo'), branch: v('gh-branch') || 'main', token: v('gh-token').replace(/\s+/g, '') };   // a pasted token may carry spaces or line breaks
     state.form = { owner: c.owner, repo: c.repo, branch: c.branch };
     var m = /github\.com\/([^/\s]+)\/([^/\s#?]+)/.exec(c.repo); if (m) { c.owner = c.owner || m[1]; c.repo = m[2].replace(/\.git$/, ''); }
     if (!c.owner || !c.repo || !c.token) { state.msg = 'need'; redraw(); return; }
@@ -241,17 +246,19 @@
       cfg = c; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
       state.checking = false; state.form = null; state.msg = ''; started = null;
       return openKv().then(function () { badge(); redraw(); return pull(); }).then(uploadLocal).then(flush);
-    }, function (e) { state.checking = false; state.msg = why(e); redraw(); });
+    }, function (e) { state.checking = false; state.msg = e && e.offline ? 'nonet' : why(e); redraw(); });
   }
   function disconnect() {
     cfg = null; try { localStorage.removeItem(KEY); } catch (e) {}
     mem = { data: {}, meta: { data: {}, rec: {} }, queue: [] }; G.priv = null; G.el = null; state.ask = false; state.err = ''; state.offline = false; state.last = null; started = null;
     kvClear().then(function () { badge(); if (window.TSLApp) window.TSLApp.reload(); });
   }
+  document.addEventListener('toggle', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('adv')) state.adv = ev.target.open; }, true);
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-gh]'); if (!t) return;
     var a = t.dataset.gh;
     if (a === 'connect') connect();
+    else if (a === 'paste') { try { navigator.clipboard.readText().then(function (x) { var e = document.getElementById('gh-token'); if (e && x) { e.value = String(x).replace(/\s+/g, ''); e.focus(); } }, function () {}); } catch (e) {} }
     else if (a === 'refresh') { sync(); redraw(); }
     else if (a === 'off') { state.ask = true; redraw(); }
     else if (a === 'cancel') { state.ask = false; redraw(); }

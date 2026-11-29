@@ -33,7 +33,7 @@ S.el = EL ? EL.S : {};
 Object.assign(S.en, { quiz: 'Meet-weekend questionnaire', quizM: 'Questionnaire', quizS: 'Quiz', prof: 'Profile', libS: 'Sets', my: 'My results', myS: 'Results', coach: 'Coach', grp: 'GROUP', phase: 'Phase',
   who_q: 'Who is using the app?', who_p: 'Pick once; change it any time under "Profile".', coachbtn: 'I am the coach', coachsub: 'All athletes, logging, reports, set library', coachini: 'T', athbtn: 'I am an athlete', pickname: 'pick your name', athsub: "Today's session, the questionnaire, my results",
   gatenote: 'This only changes what you see. It is not a password and does not protect data.',
-  s_dist: 'Distance', s_time: 'Time', s_target: 'Target', s_equip: 'Equipment', v_sets: 'Sets', v_stats: 'Stats', tg_lab: 'Targets', note_i: 'note', so2_lab: 'M·AM', more: 'more', less: 'less', gap_lab: 'rest', hard_set: 'hard set', easy_set: 'easy set', sw_rng: 'outside the volume range of the group', sw_tot: 'Session total with this swap', sw_warn: 'not a multiple of 100 m (50 m pool)', rec_open: 'open', rec_none: 'nothing recorded', rec_times: 'times', st_h: 'Stats', st_zone: 'By zone', st_stroke: 'By stroke', st_kind: 'By type', st_note: 'Computed from the set lines, with the coach\'s swaps applied.', st_nz: 'No zone', st_un: 'Not read', st_ns: 'Not stated', st_mixed: 'Combined', st_free: 'Free', st_back: 'Back', st_breast: 'Breast', st_fly: 'Fly', st_im: 'IM', st_ch: 'Choice', st_swim: 'Swim', st_kick: 'Kick', st_pull: 'Pull', st_drill: 'Drill', zW: 'White', zP: 'Pink', zR: 'Red', zB: 'Blue', zV: 'Purple', zG: 'Green', s_timed: 'We time', s_main: 'Main set', s_noeq: 'Just the basics: cap and goggles.',
+  s_dist: 'Distance', s_time: 'Time', s_target: 'Target', s_equip: 'Equipment', v_sets: 'Sets', v_stats: 'Stats', tg_lab: 'Targets', note_i: 'note', so2_lab: 'M·AM', more: 'more', less: 'less', gap_lab: 'rest', p_pin_opt: 'Coach PIN (optional)', pin_plain: 'Optional lock: when you hand the phone to a swimmer in athlete view, the PIN is needed to return to the coach view.', demo_line: 'Demo plan — connect your data', demo_btn: 'Connect', hard_set: 'hard set', easy_set: 'easy set', sw_rng: 'outside the volume range of the group', sw_tot: 'Session total with this swap', sw_warn: 'not a multiple of 100 m (50 m pool)', rec_open: 'open', rec_none: 'nothing recorded', rec_times: 'times', st_h: 'Stats', st_zone: 'By zone', st_stroke: 'By stroke', st_kind: 'By type', st_note: 'Computed from the set lines, with the coach\'s swaps applied.', st_nz: 'No zone', st_un: 'Not read', st_ns: 'Not stated', st_mixed: 'Combined', st_free: 'Free', st_back: 'Back', st_breast: 'Breast', st_fly: 'Fly', st_im: 'IM', st_ch: 'Choice', st_swim: 'Swim', st_kick: 'Kick', st_pull: 'Pull', st_drill: 'Drill', zW: 'White', zP: 'Pink', zR: 'Red', zB: 'Blue', zV: 'Purple', zG: 'Green', s_timed: 'We time', s_main: 'Main set', s_noeq: 'Just the basics: cap and goggles.',
   eq_fins: 'Fins', eq_snorkel: 'Snorkel', eq_paddles: 'Paddles', eq_pull: 'Pull-buoy', eq_board: 'Kickboard', eq_band: 'Knee band', eq_chute: 'Parachute', eq_suit: 'Racing suit',
   p_role: 'Who is using the app', p_lang: 'Language', p_data: 'My data', where_loc: 'Entries stay on this device only and are not uploaded anywhere. To send them to the coach or move them to another device, export them.', where_mem: 'This browser does not allow storage: entries will be lost when the page closes. Export before you close it.', where_none: 'Read only: there is no write access to the database of this page.',
   exp: 'Export', exph: 'Makes a copy of every entry as text. Send it any way you like, or keep it as a backup.', mkexp: 'Create a copy', copy: 'Copy', copied: 'Copied.', copyfail: 'Copying was not allowed: the text is selected, copy it by hand.', share: 'Send…', nodata: 'Nothing has been recorded yet.', nrec: '{n} entries',
@@ -536,7 +536,8 @@ function viewDay() {
   if (sess.length && !ath) h += condHtml(d);
   if (day.gym) h += '<div class="gym">' + boldNames(day.gym) + '</div>';
   h += '<div class="motto">“' + esc(day.motto) + '”</div></div>';
-  return h;
+  var demoB = window.ThemisGitHub && !window.ThemisGitHub.connected() && st.role !== 'athlete' ? '<div class="demo-b"><span>' + T('demo_line') + '</span><a class="btn sm pri" href="#connect">' + T('demo_btn') + '</a></div>' : '';
+  return demoB + h;
 }
 function sessM(d, s, w) {  // metres of the session with the coach's swaps applied
   var m = A(s, w).m; var sw = getLog(d, s.s, w).swap || {};
@@ -846,8 +847,8 @@ function viewGate() { return '<div class="gate"><h1>' + T('who_q') + '</h1><p>' 
 function canShare() { return Store.backend === 'local' && (Store.isNative() || typeof navigator.share === 'function'); }
 function viewProfile() {
   var loc = Store.backend === 'local', where = Store.backend === 'hosted' ? 'where_art' : loc ? (Store.durable === 'memory' ? 'where_mem' : 'where_loc') : 'where_none', dis = db ? '' : ' disabled';
-  var h = '<div class="card"><h2>' + T('p_role') + '</h2><div class="pick">' + roleBtns() + '</div><div class="calc">' + T('gatenote') + '</div></div>';
-  if (st.role === 'coach') h += '<div class="card"><h2>' + T('p_pin') + '</h2><div class="calc">' + T('pin_note') + '</div>' + '<div class="calc">' + T('pin_none') + '</div>' + (pinSet() ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_change') + '</button><button class="btn" data-act="pinoff">' + T('pin_off') + '</button></div>' : Store.writable ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_on') + '</button></div>' : '') + '<details class="calc"><summary>' + T('pin_forgot') + '</summary><p>' + T(Store.backend === 'hosted' ? 'pin_forgot_art' : 'pin_forgot_app') + '</p></details></div>';
+  var h = (window.ThemisGitHub && st.role === 'coach' ? window.ThemisGitHub.card(st.lg) : '') + '<div class="card"><h2>' + T('p_role') + '</h2><div class="pick">' + roleBtns() + '</div><div class="calc">' + T('gatenote') + '</div></div>', pinCard = '';
+  if (st.role === 'coach') pinCard = '<details class="card pinbox"' + (st.pinOpen ? ' open' : '') + '><summary><h2>' + T('p_pin_opt') + '</h2></summary><div class="calc">' + T('pin_plain') + '</div><div class="calc">' + T('pin_note') + '</div>' + '<div class="calc">' + T('pin_none') + '</div>' + (pinSet() ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_change') + '</button><button class="btn" data-act="pinoff">' + T('pin_off') + '</button></div>' : Store.writable ? '<div class="row"><button class="btn" data-act="pinchg">' + T('pin_on') + '</button></div>' : '') + '<details class="calc"><summary>' + T('pin_forgot') + '</summary><p>' + T(Store.backend === 'hosted' ? 'pin_forgot_art' : 'pin_forgot_app') + '</p></details></details>';
   if (EL) h += '<div class="card"><h2>' + T('p_lang') + '</h2><div><span class="seg"><button type="button" data-act="lang" data-v="el" class="' + (st.lg === 'el' ? 'on' : '') + '">' + esc(EL.langname) + '</button><button type="button" data-act="lang" data-v="en" class="' + (st.lg === 'en' ? 'on' : '') + '">English</button></span></div></div>';
   h += '<div class="card"><h2>' + T('p_data') + '</h2><div class="note' + (where === 'where_mem' ? ' warn' : '') + '">' + T(where) + '</div>';
   h += '<div class="fld"><span class="lab">' + T('exp') + '</span><span class="calc">' + T(st.role === 'athlete' ? 'ownexp' : 'exph') + '</span></div><div class="row"><button class="btn pri" data-act="mkexp">' + T('mkexp') + '</button>';
@@ -860,7 +861,7 @@ function viewProfile() {
   if (loc) h += '<div class="row"><button class="btn danger" data-act="wipe">' + (st.ask === 'wipe' ? T('wipeq') : T('wipe')) + '</button></div>';
   }
   h += '<div class="save' + (st.ioErr ? ' err' : '') + '" id="iomsg" role="status">' + esc(st.ioMsg || '') + '</div></div>';
-  if (window.ThemisGitHub && st.role === 'coach') h += window.ThemisGitHub.card(st.lg);
+  h += pinCard;
   var ds = plan().days, stn = Store.backend === 'hosted' ? 'st_art' : loc ? (Store.durable === 'idb' ? 'st_idb' : Store.durable === 'ls' ? 'st_ls' : 'st_mem') : 'st_none';
   h += '<div class="card"><h2>' + T('about') + '</h2><dl class="kv"><dt>Themis Swim LAB</dt><dd>' + T('ver') + ' ' + esc(BUILD.version || '') + '</dd><dt>' + T('planrange') + '</dt><dd>' + dmy(ds[0].d) + ' – ' + dmy(ds[ds.length - 1].d) + '</dd><dt>' + T('storage') + '</dt><dd>' + T(stn) + '</dd></dl><div class="calc">' + T('privline') + '</div></div>';
   return h;
@@ -971,12 +972,15 @@ document.addEventListener('pointermove', function (ev) {
 });
 function clampDate(d) { var ds = plan().days; if (d < ds[0].d) return ds[0].d; if (d > ds[ds.length - 1].d) return ds[ds.length - 1].d; return d; }
 function route() {
-  var h = (location.hash || '').replace('#', ''), ok = st.role === 'athlete' ? ['day', 'athletes', 'profile'] : ['day', 'athletes', 'reports', 'library', 'profile'], v = ok.indexOf(h) >= 0 ? h : 'day';
+  var h = (location.hash || '').replace('#', ''), toConn = h === 'connect' && !!window.ThemisGitHub; if (toConn) h = 'profile';
+  var ok = st.role === 'athlete' ? ['day', 'athletes', 'profile'] : ['day', 'athletes', 'reports', 'library', 'profile'], v = ok.indexOf(h) >= 0 ? h : 'day';
   if (st.role === 'athlete') st.who = st.me;
   if (v !== st.view) { st.view = v; var hb = document.getElementById('hdbig'); window.scrollTo(0, Math.min(window.scrollY, hb ? hb.offsetHeight : 0)); }   // new section starts at its top, header stays collapsed
   render();
+  if (toConn) setTimeout(function () { var c = document.getElementById('ghcard'), hd = document.getElementById('hd'); if (c) { window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 0) - 8)); var t = document.getElementById('gh-token'); if (t) try { t.focus({ preventScroll: true }); } catch (e) {} } }, 60);
 }
 window.addEventListener('hashchange', route);
+document.addEventListener('toggle', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('pinbox')) st.pinOpen = ev.target.open; }, true);
 function loadPlan() {
   var lg = st.lg; if (PLAN[lg]) { route(); return; }
   getJson('plan-' + lg + '.json').then(function (j) {
