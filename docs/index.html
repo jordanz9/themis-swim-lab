@@ -675,6 +675,60 @@ details.card[open] > summary { margin-bottom: 10px; }
 .note.ok { border-left-color: var(--good); }
 .demo-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--sky); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; }
 .demo-b .btn { flex: none; text-decoration: none; }
+
+/* ---- last round: metres, no clipped text on phones, compact summary band, equipment in the set strip */
+.sum { display: block; padding: 0; }
+.sum > div { padding: 8px 16px; display: block; }
+.sum-r1 { display: flex; align-items: flex-start; gap: 12px; }
+.sum-km { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.km { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.km .kn { font-weight: 600; font-size: 14px; color: var(--sheet-ink2, var(--ink2)); overflow-wrap: anywhere; }
+.km b { font-size: 20px; font-weight: 800; line-height: 1.15; color: var(--blue-t); white-space: nowrap; }
+.km .kd { flex-basis: 100%; font-size: 12.5px; }
+.km.off b { font-size: 18px; }
+.sum-t { flex: none; border-left: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.sum-t .dur b { font-size: 20px; font-weight: 800; color: var(--blue-t); }
+.sum-t .dur small { font-size: 12px; color: var(--muted); }
+.sum-tg { grid-column: auto; border-top: 1px solid var(--sheet-line); border-left: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.sum-tg .tg-z { line-height: 1.6; }
+.sum-tg .tg-g { flex: 1 1 220px; min-width: 0; }
+.day.less .tg-g b { white-space: normal; overflow: visible; text-overflow: clip; display: inline; font-size: 14px; font-weight: 600; }
+.daybar .du1 { white-space: normal; overflow: visible; text-overflow: clip; }
+.st-l { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+@media (min-width: 600px) { .sum-km { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; } .km b { font-size: 24px; } .sum-t .dur b { font-size: 24px; } }
+@media (max-width: 520px) { .sum > div { padding: 8px 12px; } .km b { font-size: 19px; } }
+.blk-h { flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.blk-h .blk-n { flex: 0 1 auto; max-width: none; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.blk-h .blk-m { white-space: normal; }
+.blk-h .ib { margin-left: auto; order: 2; }
+.blk-x { order: 3; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.blk-h .ck { margin-left: 0; white-space: normal; overflow: visible; }
+.bg { font-size: 12px; font-weight: 600; color: #DCE7F3; overflow-wrap: anywhere; }
+.gw { flex-wrap: wrap; }
+.gw .bg { flex-basis: 100%; order: 5; color: var(--sheet-ink2, var(--ink2)); font-weight: 600; }
+.gw b { white-space: normal; }
+.fish { width: 40px; height: 20px; }
+.blk-h .fish { width: 44px; height: 22px; }
+@media (max-width: 520px) { .blk-h .fish { width: 44px; height: 22px; } .blk-h .blk-n { max-width: none; } }
+.daybar .lgd .fish { width: 36px; height: 18px; }
+@media (min-width: 700px) { .blk-x { flex: 1 1 auto; order: 1; justify-content: flex-end; } .blk-h .ib { margin-left: 0; } }
+.set td.iv { white-space: normal; }
+.set td.iv .chip { white-space: nowrap; }
+.recs-o, .alt-h span, .tgc { white-space: normal; }
+.hd-sub { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+.hd-right { padding-right: 3px; }
+.who { max-width: none; overflow: visible; text-overflow: clip; }
+.bnav a span { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; }
+.tile { min-width: 0; overflow-wrap: anywhere; }
+.tile > * { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sum > .sum-r1 { display: flex; }
+.sum > .sum-tg { display: flex; }
+.gw span:first-child { flex: 1 1 60%; }
+.sum > .sum-r1 { flex-direction: row; }
+.sum > .sum-tg { flex-direction: row; flex-wrap: wrap; }
+.set.em td.iv .chip.s2 { padding: 1px 9px; line-height: 1.4; white-space: nowrap; }
+.day.less .km:not(.x) .kd { display: block; }
 </style>
 </head>
 <body>
@@ -716,7 +770,7 @@ details.card[open] > summary { margin-bottom: 10px; }
 <nav class="bnav" id="bnav" aria-label="Sections" hidden></nav>
 <noscript><p style="padding:16px">Themis Swim LAB needs JavaScript.</p></noscript>
 <script>
-window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (865f3734)", "build": "865f3734", "notebook": true, "demo": "2026-01-05"};
+window.TSL_BUILD = {"target": "app", "host": "pages", "version": "1.0.0 (fdfb5c6c)", "build": "fdfb5c6c", "notebook": true, "demo": "2026-01-05"};
 </script>
 <script>
 /* store.js */
@@ -1186,7 +1240,7 @@ var S = {
   cond: 'CONDITIONS OF THE DAY', wx: 'Weather', sun: 'sun', cloud: 'cloudy', rain: 'rain', wind: 'wind', cold: 'cold', hot: 'heat', air: 'Air °C', water: 'Water °C', hit: 'Conditions affected performance', dnote: 'Note of the day (pool, lanes, anything else)',
   saved: 'Saved', saving: 'Saving…', nosave: 'Not saved – you do not have write access to this page.', slow: 'Recorded data has not arrived yet – recent entries may be missing.',
   n: 'n', avg: 'avg', best: 'best', card: 'Card', born: 'born', pbs: 'Personal bests (50 m)', goals: 'Season goals', next: 'Next meet', indays: 'in {n} days',
-  logged: 'Sessions logged', rpe28: 'RPE (28 days)', feel28: 'Feeling (28 days)', km: 'km', kmdone: 'km swum',
+  logged: 'Sessions logged', rpe28: 'RPE (28 days)', feel28: 'Feeling (28 days)', km: 'km', kmdone: 'metres swum',
   keyc: 'Times on the key sets', keyh: 'Average time per day for the same set. Lower = faster. Hollow dots are days when conditions affected performance.', pick: 'Set', nokeys: 'No times recorded yet. Open "Day", type the times in the RECORD box and the chart appears here.',
   rpec: 'RPE and feeling per session', loadc: 'Weekly load (RPE × minutes)', nolog: 'Nothing logged yet.', allent: 'All recorded times', date: 'Date', set: 'Set', raw: 'Times', wxs: 'Conditions',
   races: 'Races', ev: 'Event', meet: 'Meet', time: 'Time', add: 'Add', del: 'Delete', sure: 'Sure?', vsgoal: 'vs goal', vspb: 'vs PB', noraces: 'No races entered. Add the time after each race.', goal: 'goal', pb: 'PB',
@@ -1207,7 +1261,7 @@ Object.assign(S.en, { quiz: 'Meet-weekend questionnaire', quizM: 'Questionnaire'
   who_q: 'Who is using the app?', who_p: 'Pick once; change it any time under "Profile".', coachbtn: 'I am the coach', coachsub: 'All athletes, logging, reports, set library', coachini: 'T', athbtn: 'I am an athlete', pickname: 'pick your name', athsub: "Today's session, the questionnaire, my results",
   gatenote: 'This only changes what you see. It is not a password and does not protect data.',
   s_dist: 'Distance', s_time: 'Time', s_target: 'Target', s_equip: 'Equipment', v_sets: 'Sets', v_stats: 'Stats', tg_lab: 'Targets', note_i: 'note', so2_lab: 'M·AM', more: 'more', less: 'less', gap_lab: 'rest', p_pin_opt: 'Coach PIN (optional)', pin_plain: 'Optional lock: when you hand the phone to a swimmer in athlete view, the PIN is needed to return to the coach view.', demo_line: 'Demo plan — connect your data', demo_btn: 'Connect', hard_set: 'hard set', easy_set: 'easy set', sw_rng: 'outside the volume range of the group', sw_tot: 'Session total with this swap', sw_warn: 'not a multiple of 100 m (50 m pool)', rec_open: 'open', rec_none: 'nothing recorded', rec_times: 'times', st_h: 'Stats', st_zone: 'By zone', st_stroke: 'By stroke', st_kind: 'By type', st_note: 'Computed from the set lines, with the coach\'s swaps applied.', st_nz: 'No zone', st_un: 'Not read', st_ns: 'Not stated', st_mixed: 'Combined', st_free: 'Free', st_back: 'Back', st_breast: 'Breast', st_fly: 'Fly', st_im: 'IM', st_ch: 'Choice', st_swim: 'Swim', st_kick: 'Kick', st_pull: 'Pull', st_drill: 'Drill', zW: 'White', zP: 'Pink', zR: 'Red', zB: 'Blue', zV: 'Purple', zG: 'Green', s_timed: 'We time', s_main: 'Main set', s_noeq: 'Just the basics: cap and goggles.',
-  eq_fins: 'Fins', eq_snorkel: 'Snorkel', eq_paddles: 'Paddles', eq_pull: 'Pull-buoy', eq_board: 'Kickboard', eq_band: 'Knee band', eq_chute: 'Parachute', eq_suit: 'Racing suit',
+  eq_fins: 'Fins', eq_snorkel: 'Snorkel', eq_paddles: 'Paddles', eq_pull: 'Pull-buoy', eq_board: 'Kickboard', eq_band: 'Knee band', eq_dryband: 'Band', eq_cord: 'Cord', eq_chute: 'Parachute', eq_suit: 'Racing suit',
   p_role: 'Who is using the app', p_lang: 'Language', p_data: 'My data', where_loc: 'Entries stay on this device only and are not uploaded anywhere. To send them to the coach or move them to another device, export them.', where_mem: 'This browser does not allow storage: entries will be lost when the page closes. Export before you close it.', where_none: 'Read only: there is no write access to the database of this page.',
   exp: 'Export', exph: 'Makes a copy of every entry as text. Send it any way you like, or keep it as a backup.', mkexp: 'Create a copy', copy: 'Copy', copied: 'Copied.', copyfail: 'Copying was not allowed: the text is selected, copy it by hand.', share: 'Send…', nodata: 'Nothing has been recorded yet.', nrec: '{n} entries',
   imp: 'Import', imph: 'Paste the text of a copy here, or choose its file.', impfile: 'Copy file', impmerge: 'Merge (the newer entry stays)', imprepl: 'Replace everything', impok: 'Imported: {n} entries.', imperr: 'This text is not a Themis Swim LAB copy.',
@@ -1426,7 +1480,7 @@ function RX() {
   RXC = { nbwd: new RegExp('^wd$|warm.?down|cool' + elr('nb_wd')), nbwu: new RegExp('^wu$|warm.?up' + elr('nb_wu')), lead: new RegExp('^([^' + up + ']*?)\\s*[' + up + ']'),
     rd: new RegExp('^\\s*(\\d+)\\s*(?:RD|x|×' + elr('rd') + ')', 'i'), dist: new RegExp('DISTANCE' + elr('dist'), 'i'),
     zw: [['white', 'W'], ['pink', 'P'], ['red', 'R'], ['blue', 'B'], ['purple', 'V'], ['green', 'G']].map(function (a) { return [new RegExp(or('\\b' + a[0] + '\\b', z[a[1]]), 'gi'), a[1]]; }),
-    gear: [['fins', '\\bfins\\b'], ['snorkel', 'snork'], ['paddles', '\\bpadds?\\b|\\bpaddles\\b'], ['pull', 'pull-?\\s?buoy'], ['board', '\\bboard\\b'], ['band', 'knee band'], ['chute', 'parachute'], ['suit', 'racing suit']].map(function (a) { return [a[0], new RegExp(or(a[1], g[a[0]]), 'i')]; }) };
+    gear: [['fins', '\\bfins\\b'], ['snorkel', 'snork'], ['paddles', '\\bpadds?\\b|\\bpaddles\\b'], ['pull', 'pull-?\\s?buoy'], ['board', '\\bboard\\b'], ['band', 'knee band'], ['dryband', 'w/ band|resistance band'], ['cord', '\\bcord\\b|tether'], ['chute', 'parachute'], ['suit', 'racing suit']].map(function (a) { return [a[0], new RegExp(or(a[1], g[a[0]]), 'i')]; }) };
   return RXC;
 }
 function setEL(o) { EL = o || null; S.el = EL ? EL.S : {}; DAYS.el = EL ? EL.DAYS : []; DSH.el = EL ? EL.DSH : []; DL.el = EL ? EL.DL : []; RXC = null; WRE = null; }
@@ -1506,14 +1560,14 @@ function volRange(s, w) {   // [min, max] metres the session of group w should s
 function swapWarn(d, s, w) {   // after a swap: is the new total still a multiple of 100 m and inside the range it was planned in?
   var tot = sessM(d, s, w), pl = A(s, w).m, r = volRange(s, w), out = [];
   if (tot % 100 !== 0) out.push(T('sw_warn'));
-  if (pl != null && pl >= r[0] && pl <= r[1] && (tot < r[0] || tot > r[1])) out.push(T('sw_rng') + ' (' + (r[0] / 1000).toFixed(1) + '–' + (r[1] / 1000).toFixed(1) + ' km)');
+  if (pl != null && pl >= r[0] && pl <= r[1] && (tot < r[0] || tot > r[1])) out.push(T('sw_rng') + ' (' + nfmt(r[0]) + '–' + nfmt(r[1]) + ' m)');
   return { tot: tot, msg: out };
 }
 // intensity mark of a set card. hard (shark): at least half of the swum metres, and at least 400 m, are in red, blue, purple or green;
 // easy (zebrafish): white and pink only; anything in between (e.g. a warm-up with a few fast 50s) gets no mark.
 var FISH = {
-  hard: '<svg viewBox="0 0 32 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 11C6 6.2 14 5.2 22 9.2L29 3l-2 7 3 6-7-3.8C17 15 8 15 1 11Zm4.6-1.9a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"/><path fill="currentColor" d="M10.5 6.9 15.6.6l1.6 6.5ZM10 13.6l3.2 5 1.6-4.6Z"/></svg>',
-  easy: '<svg viewBox="0 0 32 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10C7 4.3 17 4.3 23 10 17 15.7 7 15.7 2 10Z"/><path d="M23 10l6.5-5v10Z"/><path d="M9.5 7.6h9M8 10h13.5M9.5 12.4h9" stroke-width="1.3"/><circle cx="5.6" cy="9.3" r=".7" fill="currentColor" stroke="none"/></svg>'
+  hard: '<svg viewBox="0 0 48 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 13C6 9.5 11 7.6 17 7L22.5.6C23 3.5 24.5 6 27 7.6 31 8.6 35 9.8 39 11L47 2C46.5 6.5 45 10 43 12.5 44.5 14.5 45.6 16.6 46 19L39 14C37.5 14.6 36.5 15 36 15.2L34.6 18 33 15.8C30 16.6 27 17 24 17.1L21 23.4 17 17C13 16.8 9 16 6 14.8ZM7.6 10.4a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8ZM12.3 9.8h.8v4.2h-.8ZM14.1 9.6h.8v4.6h-.8ZM15.9 9.6h.8v4.6h-.8Z"/></svg>',
+  easy: '<svg viewBox="0 0 48 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 11.4C6 8 14 7 22 7.2L27 4.6 30.5 7.6C34 8.2 36.5 9.2 38.5 10.2L46 4.5C45 8 44.3 10 43 12 44.3 14 45 16 46 19.5L38.5 13.8C36.5 14.8 34 15.6 31 16L28 19 24.5 16.4C16 17 7 16 2 11.4ZM6.2 9.5a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM12 8.4h19v.9H12ZM9.6 10.2h32v.9h-32ZM9.6 12h32v.9h-32ZM12 13.8h19v.9H12Z"/></svg>'
 };
 function intens(list) {
   var tot = 0, hard = 0, easy = 0;
@@ -1526,14 +1580,14 @@ function duShort(du) {   // at most two meets: the next one of each group, or th
   return gs.length > 1 ? gs.slice(0, 2).map(function (g) { return g.split(' · ')[0]; }).join(' | ') : gs[0].split(' · ').slice(0, 2).join(' · ');
 }
 function blockHtml(d, s, sec, b, si) {   // one set = one closed card: header strip (name · metres · clock · swap), the lines inside
-  var body = '', hb = '', ers = [], vg = b.g.filter(function (g) { return vis(sec, g); }), ms = vg.map(function (g) { return effective(d, s, sec, b, g).m; });
+  var body = '', hb = '', ers = [], gears = [], vg = b.g.filter(function (g) { return vis(sec, g); }), ms = vg.map(function (g) { return effective(d, s, sec, b, g).m; });
   b.g.forEach(function (g, gi) {
     if (!vis(sec, g)) return;
     var e = effective(d, s, sec, b, g), tw = targets(sec, g), ak = altKey(d, s.s, tw[0], b.bi), id = [d, s.s, si, b.bi, gi].join('~'), h = '';
     var hasLib = b.k !== 'WU' && b.k !== 'WD' && st.hasAlt && st.hasAlt[ak], can = st.role !== 'athlete' && (hasLib || nbHas()), open = can && st.openAlt[id];
     var btn = can ? '<button type="button" class="ib' + (open ? ' on' : '') + '" data-act="alt" data-id="' + id + '" aria-label="' + (open ? T('hide') : T(nbHas() ? 'swapbtn' : 'altbtn')) + '" title="' + (open ? T('hide') : T(nbHas() ? 'swapbtn' : 'altbtn')) + '" aria-expanded="' + !!open + '">' + (open ? '×' : '⇄') + '</button>' : '';
-    ers.push(e.r);
-    if (g.w) h += '<div class="gw"><span>' + esc(GL(g.w)) + '</span><b>' + nfmt(e.m) + ' m</b>' + btn + '</div>'; else hb = btn;
+    ers.push(e.r); var gr = gearOf(b, g, e); gears.push(gr.join('|'));
+    if (g.w) h += '<div class="gw"><span>' + esc(GL(g.w)) + '</span><b>' + nfmt(e.m) + ' m</b>' + btn + '<!--gear' + (gears.length - 1) + '-->' + '</div>'; else hb = btn;
     if (e.swapped) h += '<div class="row"><span class="tag">' + T('chosen') + '</span> <b>' + esc(e.t) + '</b><button class="btn sm" data-act="unswap" data-id="' + id + '">' + T('back') + '</button></div>';
     h += rowsHtml(e.r, e.tg, e.so2, true);
     if (e.swapped && e.nb) h += '<div class="calc">' + T('nb_note') + '</div>';
@@ -1560,7 +1614,9 @@ function blockHtml(d, s, sec, b, si) {   // one set = one closed card: header st
   });
   if (b.gap == null && b.g && b.g[0] && b.g[0].gap != null) b = Object.assign({}, b, { gap: b.g[0].gap });
   var gap = b.gap != null && b.gap !== '' && !isNaN(+b.gap) && +b.gap > 0 ? '<span class="gap" title="' + T('gap_lab') + '">+' + (+b.gap) + '″</span>' : '';
-  return '<div class="blk"><div class="blk-h">' + fishHtml(intens(ers)) + '<span class="blk-n">' + esc(b.t) + '</span><span class="blk-m">' + ms.map(function (m) { return nfmt(m); }).join(' / ') + ' m</span><span class="ck">' + esc(b.c) + '</span>' + gap + hb + '</div><div class="blk-b">' + body + '</div></div>';
+  var sameGear = gears.every(function (x) { return x === gears[0]; }), toList = function (x) { return x ? x.split('|') : []; };   // one list in the strip; per group (in the group line) when the groups differ
+  body = body.replace(/<!--gear(\d+)-->/g, function (m, k) { return sameGear ? '' : gearChips(toList(gears[+k])); });
+  return '<div class="blk"><div class="blk-h">' + fishHtml(intens(ers)) + '<span class="blk-n">' + esc(b.t) + '</span><span class="blk-m">' + ms.map(function (m) { return nfmt(m); }).join(' / ') + ' m</span>' + hb + '<span class="blk-x"><span class="ck">' + esc(b.c) + '</span>' + gap + (sameGear ? gearChips(toList(gears[0] || '')) : '') + '</span></div><div class="blk-b">' + body + '</div></div>';
 }
 function keyBlocks(d, s, w) {  // timed sets of this athlete in this session
   var out = [];
@@ -1646,38 +1702,36 @@ function targetHtml(d, s, ws) {
   if (keys.length) h += '<div class="tg-t"><b>' + T('s_timed') + ':</b> ' + keys.map(esc).join(' · ') + '</div>';
   return h;
 }
-function gearHtml(d, s, ws) {
-  var ex = hdr(d, s).equip, who = {}, order = [], act = ws.filter(function (w) { return A(s, w).m != null; });
-  var add = function (k, w) { k = String(k).trim(); if (!k) return; if (!who[k]) { who[k] = []; order.push(k); } if (who[k].indexOf(w) < 0) who[k].push(w); };
-  var arr = function (v) { return Array.isArray(v) ? v : v == null ? [] : String(v).split(/\s*[,;·]\s*/); };
-  if (ex != null) {   // the plan names the equipment itself
-    if (typeof ex === 'object' && !Array.isArray(ex)) { arr(ex.all).forEach(function (k) { act.forEach(function (w) { add(k, w); }); }); act.forEach(function (w) { arr(ex[w]).forEach(function (k) { add(k, w); }); }); }
-    else arr(ex).forEach(function (k) { act.forEach(function (w) { add(k, w); }); });
-  } else {            // otherwise read it off the sets that will be swum (with the coach's swaps applied)
-    var found = {};
-    s.secs.forEach(function (sec) { sec.blocks.forEach(function (b) { b.g.forEach(function (g) {
-      var tw = targets(sec, g).filter(function (w) { return act.indexOf(w) >= 0; }); if (!tw.length) return;
-      var txt = effective(d, s, sec, b, g).r.map(function (r) { return r[2]; }).join('\n');
-      RX().gear.forEach(function (G) { if (G[1].test(txt)) tw.forEach(function (w) { (found[G[0]] = found[G[0]] || {})[w] = 1; }); });
-    }); }); });
-    RX().gear.forEach(function (G) { if (found[G[0]]) Object.keys(found[G[0]]).forEach(function (w) { add(G[0], w); }); });
-  }
-  if (!order.length) return '<div class="eq-n">' + T('s_noeq') + '</div>';
-  return '<div class="eqs">' + order.map(function (k) { return '<span class="eq">' + esc(S[st.lg]['eq_' + k] || (k.charAt(0).toUpperCase() + k.slice(1))) + (who[k].length < act.length ? ' <small>' + who[k].map(function (w) { return esc(GN(w)); }).join(', ') + '</small>' : '') + '</span>'; }).join('') + '</div>';
+// ---- equipment of ONE set, read from its own lines (or from block.equip / group.equip when the plan gives it)
+var GNEG = null;
+function gearOf(b, g, e) {
+  var given = (g && (g.equip || g.gear)) || (b && (b.equip || b.gear));
+  if (given != null) return (Array.isArray(given) ? given : String(given).split(/\s*[,;·]\s*/)).map(function (x) { return String(x).replace(/\s*\([^)]*\)\s*$/, '').trim(); }).filter(Boolean);
+  if (!GNEG || GNEG.el !== EL) { try { GNEG = { el: EL, re: new RegExp('(?:without|w/o|take off(?: the)?|remove(?: the)?' + elr('neg') + ')\\s+(?:the\\s+)?[\\p{L}-]+', 'giu'), col: new RegExp('(black|grey|gray|red' + elr('chute_col') + ')\\s+(?:parachute' + elr('chute_word') + ')', 'i') }; } catch (x) { GNEG = { el: EL, re: null, col: null }; } }
+  var txt = (e.r || []).map(function (r) { return r[2]; }).join('\n'), out = [];
+  if (GNEG.re) txt = txt.replace(GNEG.re, ' ');   // "without board", "take off the parachute" are not equipment of the set
+  RX().gear.forEach(function (G) {
+    if (!G[1].test(txt)) return;
+    var name = S[st.lg]['eq_' + G[0]] || S.en['eq_' + G[0]] || G[0], c = G[0] === 'chute' && GNEG.col ? GNEG.col.exec(txt) : null;
+    out.push(c ? name + ' (' + c[1].toLowerCase() + ')' : name);
+  });
+  return out;
 }
+function gearChips(list) { return list.length ? '<span class="bg">' + list.map(esc).join(' · ') + '</span>' : ''; }
 function sumHtml(d, s) {
-  var ws = VW(), h = '<div class="sum"><div class="sum-km"><span class="lab">' + T('s_dist') + '</span><div class="kms">', durs = [];
+  var ws = VW(), h = '<div class="sum"><div class="sum-r1"><div class="sum-km">', durs = [];
   ws.forEach(function (w) {
     var a = s.ath && s.ath[w]; if (!a) return;
-    if (a.m != null) { var m = sessM(d, s, w); durs.push([w, a.dur]); h += '<div class="km' + (m % 100 !== 0 || (m !== a.m && swapWarn(d, s, w).msg.length) ? ' odd' : '') + (sessNb(d, s, w) || a.extra || m !== a.m ? ' x' : '') + '"><b>' + (m / 1000).toFixed(2) + '<small>km</small></b><span class="kn">' + esc(GN(w)) + '</span><span class="kd">' + nfmt(m) + ' m' + (sessNb(d, s, w) ? ' <span class="tag">' + T('nb_mark') + '</span>' : '') + (sessM(d, s, w) !== a.m && swapWarn(d, s, w).msg.length ? ' <span class="swt warn">' + swapWarn(d, s, w).msg.join(' · ') + '</span>' : m % 100 !== 0 ? ' <span class="swt warn">' + T('sw_warn') + '</span>' : '') + (a.extra ? ' · <i>' + esc(a.extra) + '</i>' : '') + '</span></div>'; }
-    else h += '<div class="km off"><b>–</b><span class="kn">' + esc(GN(w)) + '</span><span class="kd"><i>' + esc(a.extra) + '</i></span></div>';
+    if (a.m != null) {
+      var m = sessM(d, s, w), sw = m !== a.m ? swapWarn(d, s, w).msg : [], x = (sessNb(d, s, w) ? ' <span class="tag">' + T('nb_mark') + '</span>' : '') + (sw.length ? ' <span class="swt warn">' + sw.join(' · ') + '</span>' : m % 100 !== 0 ? ' <span class="swt warn">' + T('sw_warn') + '</span>' : '') + (a.extra ? ' <i>' + esc(a.extra) + '</i>' : '');
+      durs.push([w, a.dur]);
+      h += '<div class="km' + (m % 100 !== 0 || sw.length ? ' odd' : '') + '"><span class="kn">' + esc(GN(w)) + '</span><b>' + nfmt(m) + ' m</b>' + (x ? '<span class="kd">' + x + '</span>' : '') + '</div>';
+    }
+    else h += '<div class="km off"><span class="kn">' + esc(GN(w)) + '</span><b>–</b><span class="kd"><i>' + esc(a.extra) + '</i></span></div>';
   });
-  h += '</div></div><div class="sum-t"><span class="lab">' + T('s_time') + '</span><div class="kms">';
   var same = durs.every(function (x) { return x[1] === durs[0][1]; });
-  (same ? durs.slice(0, 1) : durs).forEach(function (x) { h += '<div class="km"><b>' + x[1] + '<small>' + T('min') + '</small></b>' + (same ? '' : '<span class="kn">' + esc(GN(x[0])) + '</span>') + '</div>'; });
-  if (!durs.length) h += '<div class="km off"><b>–</b></div>';
-  h += '</div></div><div class="sum-tg"><span class="lab">' + T('s_target') + '</span>' + targetHtml(d, s, ws) + '</div>';
-  return h + '<div class="sum-eq"><span class="lab">' + T('s_equip') + '</span>' + gearHtml(d, s, ws) + '</div></div>';
+  h += '</div><div class="sum-t">' + (same ? durs.slice(0, 1) : durs).map(function (x) { return '<span class="dur">' + (same ? '' : '<small>' + esc(GN(x[0])) + '</small> ') + '<b>' + x[1] + '′</b></span>'; }).join('') + '</div></div>';
+  return h + '<div class="sum-tg">' + targetHtml(d, s, ws) + '</div></div>';
 }
 function phaseOf(day) { var p = (plan().phases || []).filter(function (x) { return x.code === day.ph; })[0]; return p ? p.code + ' · ' + p.n : (day.ph || ''); }
 function viewDay() {
@@ -1858,7 +1912,7 @@ function viewRep() {
   h += '<div class="row">' + (st.role === 'athlete' ? '' : whoSeg()) + '<span class="seg">' + ['week', 'month'].map(function (k) { return '<button type="button" data-act="per" data-v="' + k + '" class="' + (st.per === k ? 'on' : '') + '">' + T(k) + '</button>'; }).join('') + '</span><button class="btn" data-act="pgo" data-n="-1">◀ ' + T('prev') + '</button><button class="btn" data-act="pgo" data-n="1">' + T('nxt') + ' ▶</button></div>';
   h += '<div class="card"><h2><b>' + T(w) + '</b> · ' + esc(P.label) + '</h2><div class="tiles">';
   var tile = function (v, l) { return '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>'; };
-  h += tile(s.logged + ' / ' + s.planned, T('logged')) + tile('<b>' + s.km.toFixed(1) + '</b> / ' + s.plannedKm.toFixed(1), T('kmdone') + ' / ' + T('planned').toLowerCase()) + tile(s.rpe == null ? '–' : fmt1(s.rpe), 'RPE') + tile(s.feel == null ? '–' : fmt1(s.feel) + ' / 5', T('feel').split(' (')[0]) + tile(Math.round(s.load) || '–', T('load')) + tile(s.mono == null ? '–' : fmt1(s.mono), T('mono')) + tile(s.wx, T('wxdays'));
+  h += tile(s.logged + ' / ' + s.planned, T('logged')) + tile('<b>' + nfmt(Math.round(s.km * 1000)) + '</b> / ' + nfmt(Math.round(s.plannedKm * 1000)) + ' m', T('kmdone') + ' / ' + T('planned').toLowerCase()) + tile(s.rpe == null ? '–' : fmt1(s.rpe), 'RPE') + tile(s.feel == null ? '–' : fmt1(s.feel) + ' / 5', T('feel').split(' (')[0]) + tile(Math.round(s.load) || '–', T('load')) + tile(s.mono == null ? '–' : fmt1(s.mono), T('mono')) + tile(s.wx, T('wxdays'));
   h += '</div><h2>' + T('obs') + '</h2><ul class="ins">' + insights(w, P, s, sp, kc).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
   h += '<div class="card"><h2>' + T('keyt') + '</h2>';
   if (!kc.length) h += '<div class="empty">' + T('nokeys') + '</div>';

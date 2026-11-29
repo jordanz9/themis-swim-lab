@@ -392,3 +392,57 @@ details.card[open] > summary { margin-bottom: 10px; }
 .note.ok { border-left-color: var(--good); }
 .demo-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--sky); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; }
 .demo-b .btn { flex: none; text-decoration: none; }
+
+/* ---- last round: metres, no clipped text on phones, compact summary band, equipment in the set strip */
+.sum { display: block; padding: 0; }
+.sum > div { padding: 8px 16px; display: block; }
+.sum-r1 { display: flex; align-items: flex-start; gap: 12px; }
+.sum-km { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.km { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.km .kn { font-weight: 600; font-size: 14px; color: var(--sheet-ink2, var(--ink2)); overflow-wrap: anywhere; }
+.km b { font-size: 20px; font-weight: 800; line-height: 1.15; color: var(--blue-t); white-space: nowrap; }
+.km .kd { flex-basis: 100%; font-size: 12.5px; }
+.km.off b { font-size: 18px; }
+.sum-t { flex: none; border-left: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.sum-t .dur b { font-size: 20px; font-weight: 800; color: var(--blue-t); }
+.sum-t .dur small { font-size: 12px; color: var(--muted); }
+.sum-tg { grid-column: auto; border-top: 1px solid var(--sheet-line); border-left: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.sum-tg .tg-z { line-height: 1.6; }
+.sum-tg .tg-g { flex: 1 1 220px; min-width: 0; }
+.day.less .tg-g b { white-space: normal; overflow: visible; text-overflow: clip; display: inline; font-size: 14px; font-weight: 600; }
+.daybar .du1 { white-space: normal; overflow: visible; text-overflow: clip; }
+.st-l { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+@media (min-width: 600px) { .sum-km { flex-direction: row; flex-wrap: wrap; gap: 4px 28px; } .km b { font-size: 24px; } .sum-t .dur b { font-size: 24px; } }
+@media (max-width: 520px) { .sum > div { padding: 8px 12px; } .km b { font-size: 19px; } }
+.blk-h { flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.blk-h .blk-n { flex: 0 1 auto; max-width: none; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.blk-h .blk-m { white-space: normal; }
+.blk-h .ib { margin-left: auto; order: 2; }
+.blk-x { order: 3; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.blk-h .ck { margin-left: 0; white-space: normal; overflow: visible; }
+.bg { font-size: 12px; font-weight: 600; color: #DCE7F3; overflow-wrap: anywhere; }
+.gw { flex-wrap: wrap; }
+.gw .bg { flex-basis: 100%; order: 5; color: var(--sheet-ink2, var(--ink2)); font-weight: 600; }
+.gw b { white-space: normal; }
+.fish { width: 40px; height: 20px; }
+.blk-h .fish { width: 44px; height: 22px; }
+@media (max-width: 520px) { .blk-h .fish { width: 44px; height: 22px; } .blk-h .blk-n { max-width: none; } }
+.daybar .lgd .fish { width: 36px; height: 18px; }
+@media (min-width: 700px) { .blk-x { flex: 1 1 auto; order: 1; justify-content: flex-end; } .blk-h .ib { margin-left: 0; } }
+.set td.iv { white-space: normal; }
+.set td.iv .chip { white-space: nowrap; }
+.recs-o, .alt-h span, .tgc { white-space: normal; }
+.hd-sub { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+.hd-right { padding-right: 3px; }
+.who { max-width: none; overflow: visible; text-overflow: clip; }
+.bnav a span { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; }
+.tile { min-width: 0; overflow-wrap: anywhere; }
+.tile > * { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sum > .sum-r1 { display: flex; }
+.sum > .sum-tg { display: flex; }
+.gw span:first-child { flex: 1 1 60%; }
+.sum > .sum-r1 { flex-direction: row; }
+.sum > .sum-tg { flex-direction: row; flex-wrap: wrap; }
+.set.em td.iv .chip.s2 { padding: 1px 9px; line-height: 1.4; white-space: nowrap; }
+.day.less .km:not(.x) .kd { display: block; }
