@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+# never commit private data, keys or build outputs of other targets
+private*/
+keys/
+node_modules/
+*.apk
+*.aab
+*.jks
+*.keystore
+# local-only language and data files (second guard; they do not live in this folder)
+i18n-*.json
+*-el.json
+*_greek*
