@@ -2,7 +2,7 @@
  * App shell: cache first (a new build has a new VERSION, which installs a fresh cache).
  * *.json (plan, alternatives, questionnaire data): network first, so a regenerated plan arrives as soon as the
  * device is online; the cached copy is used when it is not. */
-const VERSION = '1.0.0-fdfb5c6c';
+const VERSION = '1.0.0-4c03a684';
 const CACHE = 'tsl-' + VERSION;
 const FILES = [
  "./",

@@ -446,3 +446,8 @@ details.card[open] > summary { margin-bottom: 10px; }
 .sum > .sum-tg { flex-direction: row; flex-wrap: wrap; }
 .set.em td.iv .chip.s2 { padding: 1px 9px; line-height: 1.4; white-space: nowrap; }
 .day.less .km:not(.x) .kd { display: block; }
+
+/* ---- conditions of a session */
+.recs.cnd { border-left-color: var(--blue-t); }
+.rec.cnd { border-top-color: var(--blue-t); }
+.recs.cnd .recs-s { overflow-wrap: anywhere; min-width: 0; }

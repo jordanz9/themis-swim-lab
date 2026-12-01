@@ -10,7 +10,7 @@ var S = {
   altbtn: 'Alternative sets from the library', hide: 'Close', use: 'Use this one', planset: 'Set of the plan', chosen: "Coach's choice", back: 'Back to the plan', loadalt: 'Loading…',
   record: 'RECORD', att: 'Attendance', yes: 'Present', part: 'Half', no: 'Absent', times: 'Times (space between, e.g. 34.8 35.1 1:12.4)', rpe: 'How hard it was (RPE 0-10)', feel: 'How the athlete felt (1 very bad – 5 excellent)', notes: 'Note on the athlete', nokey: 'No timed set in this session. Enter RPE and feeling.',
   extra: 'Any other time worth keeping (e.g. "100 breast 1:14.2")',
-  cond: 'CONDITIONS OF THE DAY', wx: 'Weather', sun: 'sun', cloud: 'cloudy', rain: 'rain', wind: 'wind', cold: 'cold', hot: 'heat', air: 'Air °C', water: 'Water °C', hit: 'Conditions affected performance', dnote: 'Note of the day (pool, lanes, anything else)',
+  cond: 'CONDITIONS', wx: 'Weather', sun: 'sun', cloud: 'cloudy', rain: 'rain', wind: 'wind', cold: 'cold', hot: 'heat', air: 'Air °C', water: 'Water °C', hit: 'Conditions affected performance', dnote: 'Note (pool, lanes, anything else)', trains_with: 'Trains with',
   saved: 'Saved', saving: 'Saving…', nosave: 'Not saved – you do not have write access to this page.', slow: 'Recorded data has not arrived yet – recent entries may be missing.',
   n: 'n', avg: 'avg', best: 'best', card: 'Card', born: 'born', pbs: 'Personal bests (50 m)', goals: 'Season goals', next: 'Next meet', indays: 'in {n} days',
   logged: 'Sessions logged', rpe28: 'RPE (28 days)', feel28: 'Feeling (28 days)', km: 'km', kmdone: 'metres swum',
@@ -76,8 +76,8 @@ Object.assign(S.en, { p_role: 'View', coachbtn: 'Coach view', coachsub: 'All ath
 // Who trains is read from the plan, so groups / athletes added by the generator appear without touching this file.
 // A GROUP is the unit the plan is written for (keys of session.ath, of set-group "w", of sec.whos); an ATHLETE is a person
 // who logs. plan.groups = {groupId: {name, group, members: [athleteId…]}}. 
-function scanAth(j) {
-  var R = { grps: [], people: [], gof: {}, mem: {}, names: {}, glab: {}, meta: {}, gname: {}, sur: {} };
+function scanAth(j, lg) {
+  var R = { grps: [], people: [], gof: {}, mem: {}, names: {}, glab: {}, meta: {}, gname: {}, sur: {}, guest: [], full: {} };
   var addG = function (g) { g = String(g); if (R.grps.indexOf(g) < 0) { R.grps.push(g); R.mem[g] = []; } return g; };
   var addP = function (pid, g) { pid = String(pid); if (R.people.indexOf(pid) < 0) { R.people.push(pid); R.gof[pid] = g; R.mem[g].push(pid); } };
   var G = j.groups;
@@ -92,13 +92,23 @@ function scanAth(j) {
   var am = function (id, m) { id = String(id); if (m && typeof m === 'object') { R.meta[id] = m; if (m.name) R.names[id] = String(m.name); } };
   if (Array.isArray(a)) a.forEach(function (x) { if (x && (x.id || x.w)) am(x.id || x.w, x); }); else if (a && typeof a === 'object') Object.keys(a).forEach(function (k) { am(k, typeof a[k] === 'string' ? { name: a[k] } : a[k]); });
   if (!R.grps.length) { ['AM', 'AX'].forEach(function (g) { addG(g); addP(g, g); }); }
+  // roster entries [{id, name, full, group, profile}] from the plan file (j.roster) or the private details: a swimmer who logs but is not written into the plan.
+  // She trains with one of the plan's groups (entry.group, changeable in Athletes); a further swimmer needs only a further entry.
+  var tx = function (v) { return v == null ? '' : (typeof v === 'object' ? String(v[lg] || v.en || v.el || '') : String(v)); };
+  (Array.isArray(j.roster) ? j.roster : []).concat(Array.isArray(priv().roster) ? priv().roster : []).forEach(function (x) {
+    if (!x || x.id == null) return; var id = String(x.id); if (R.people.indexOf(id) >= 0 || R.grps.indexOf(id) >= 0) return;
+    R.people.push(id); R.guest.push(id); R.gof[id] = R.grps.indexOf(String(x.group)) >= 0 ? String(x.group) : R.grps[0];
+    R.names[id] = tx(x.name) || id; R.sur[id] = R.names[id]; R.full[id] = tx(x.full) || R.names[id]; if (x.profile && typeof x.profile === 'object') R.meta[id] = x.profile;
+  });
   return R;
 }
-var NOATH = { grps: ['AM', 'AX'], people: ['AM', 'AX'], gof: {}, mem: {}, names: {}, glab: {}, meta: {}, gname: {}, sur: {} };
+var NOATH = { grps: ['AM', 'AX'], people: ['AM', 'AX'], gof: {}, mem: {}, names: {}, glab: {}, meta: {}, gname: {}, sur: {}, guest: [], full: {} };
 function AT() { return ATHS[st.lg] || NOATH; }
 function WHO() { return AT().people; }                         // athletes (people who log)
 function GRPS() { return AT().grps; }                          // training groups of the plan
-function G(w) { return AT().gof[w] || w; }                     // group of an athlete
+function ROST() { return (DAY.roster && DAY.roster.groups) || {}; }   // the coach's choice of group for roster swimmers (document day/roster)
+function G(w) { var a = AT(), o = a.guest.indexOf(w) >= 0 ? ROST()[w] : null; return o && a.grps.indexOf(o) >= 0 ? o : (a.gof[w] || w); }   // group of an athlete
+function REC(g) { var a = AT(); return MEM(g).concat(a.guest.filter(function (p) { return G(p) === g; })); }   // everybody who logs with a group: its members + roster swimmers training with it
 function MEM(g) { return AT().mem[g] || [g]; }                 // athletes of a group
 function GN(g) { var a = AT(); return MEM(g).length > 1 ? (a.glab[g] || a.gname[g] || T(g)) : T(g); }   // a GROUP as named on tabs, pills and the summary: its title when it has several swimmers
 function GL(g) { var a = AT(), ms = MEM(g); return ms.length > 1 ? (a.glab[g] || S[st.lg].grp) + ': ' + ms.map(function (p) { return a.sur[p] || T(p); }).join(' · ') : T('g' + g) + ' – ' + T(g); }   // long form: title + the swimmers
@@ -425,12 +435,24 @@ function recHtml(d, s, w) {
   return h + '</div>';
 }
 function calcTxt(sx) { return sx ? T('n') + ' = ' + sx.n + ' · ' + T('avg') + ' ' + fmtT(sx.avg) + ' · ' + T('best') + ' ' + fmtT(sx.best) : ''; }
-function condHtml(d) {
-  var c = DAY[d] || {}, wx = c.wx || [], dis = db ? '' : ' disabled';
-  var h = '<div class="rec"><h3>' + T('cond') + '</h3><div class="fld"><span class="lab">' + T('wx') + '</span><span class="seg">' + ['sun', 'cloud', 'rain', 'wind', 'cold', 'hot'].map(function (k) { return '<button type="button" data-act="wx" data-v="' + k + '" class="' + (wx.indexOf(k) >= 0 ? 'on' : '') + '"' + dis + '>' + T(k) + '</button>'; }).join('') + '</span></div>';
-  h += '<div class="row"><div class="fld"><label for="air">' + T('air') + '</label><input type="number" id="air" data-in="air" style="width:90px" value="' + esc(c.air == null ? '' : c.air) + '"' + dis + '></div><div class="fld"><label for="water">' + T('water') + '</label><input type="number" step="0.5" id="water" data-in="water" style="width:90px" value="' + esc(c.water == null ? '' : c.water) + '"' + dis + '></div>';
-  h += '<label class="row" style="gap:6px"><input type="checkbox" id="hit" data-in="hit"' + (c.hit ? ' checked' : '') + dis + '> <b>' + T('hit') + '</b></label></div>';
-  h += '<div class="fld"><label for="dnote">' + T('dnote') + '</label><textarea id="dnote" data-in="dnote"' + dis + '>' + esc(c.note || '') + '</textarea></div>';
+function cid(d, ss) { return d + '_' + ss; }
+function cond(d, ss) { return DAY[cid(d, ss)] || DAY[d] || {}; }
+function condDoc(d, ss) {
+  var id = cid(d, ss); if (!DAY[id]) { var o = DAY[d] || {}, n = DAY[id] = { d: d, s: ss }; ['wx', 'air', 'water', 'hit', 'note'].forEach(function (k) { if (o[k] != null) n[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; }); }
+  return DAY[id];
+}
+function condLine(c) {
+  var b = (c.wx || []).map(function (k) { return T(k); });
+  if (c.air != null) b.push(T('air').replace(/\s*°C/, '') + ' ' + c.air + ' °C'); if (c.water != null) b.push(T('water').replace(/\s*°C/, '') + ' ' + c.water + ' °C'); if (c.hit) b.push('⚠'); if (c.note) b.push(c.note);
+  return b.join(' · ');
+}
+function condHtml(d, s) {
+  var c = cond(d, s.s), wx = c.wx || [], dis = db ? '' : ' disabled', base = d + '~' + s.s, line = condLine(c);
+  if (!st.openRec['c~' + base]) return '<button type="button" class="recs cnd" data-act="cnd" data-id="' + base + '" aria-expanded="false"><span class="recs-n">' + T('cond') + '</span><span class="recs-s' + (line ? ' has' : '') + '">' + (line ? esc(line) : T('rec_none')) + '</span><span class="recs-o">' + T('rec_open') + ' ▾</span></button>';
+  var h = '<div class="rec cnd"><h3 data-act="cnd" data-id="' + base + '">' + T('cond') + '</h3><div class="fld"><span class="lab">' + T('wx') + '</span><span class="seg">' + ['sun', 'cloud', 'rain', 'wind', 'cold', 'hot'].map(function (k) { return '<button type="button" data-act="wx" data-id="' + base + '" data-v="' + k + '" class="' + (wx.indexOf(k) >= 0 ? 'on' : '') + '"' + dis + '>' + T(k) + '</button>'; }).join('') + '</span></div>';
+  h += '<div class="row"><div class="fld"><label for="air_' + base + '">' + T('air') + '</label><input type="number" id="air_' + base + '" data-in="air" data-cs="' + base + '" style="width:90px" value="' + esc(c.air == null ? '' : c.air) + '"' + dis + '></div><div class="fld"><label for="water_' + base + '">' + T('water') + '</label><input type="number" step="0.5" id="water_' + base + '" data-in="water" data-cs="' + base + '" style="width:90px" value="' + esc(c.water == null ? '' : c.water) + '"' + dis + '></div>';
+  h += '<label class="row" style="gap:6px"><input type="checkbox" data-in="hit" data-cs="' + base + '"' + (c.hit ? ' checked' : '') + dis + '> <b>' + T('hit') + '</b></label></div>';
+  h += '<div class="fld"><label for="dnote_' + base + '">' + T('dnote') + '</label><textarea id="dnote_' + base + '" data-in="dnote" data-cs="' + base + '"' + dis + '>' + esc(c.note || '') + '</textarea></div>';
   return h + '</div>';
 }
 function boldNames(s) { var h = esc(s); WHO().concat(GRPS().filter(function (g) { return WHO().indexOf(g) < 0; })).forEach(function (w) { h = h.split(esc(T(w))).join('<b>' + esc(T(w)) + '</b>'); }); return h; }
@@ -530,10 +552,10 @@ function viewDay() {
       if (sec.who) h += '<div><span class="grp">' + esc(GL(sec.who)) + '</span></div>';
       sec.blocks.forEach(function (b) { if (b.g.some(function (g) { return vis(sec, g); })) h += blockHtml(d, s, sec, b, si); });
     });
-    VW().forEach(function (g) { if (A(s, g).m != null) MEM(g).forEach(function (w) { if (!ath || w === st.me) h += recHtml(d, s, w); }); });
+    VW().forEach(function (g) { if (A(s, g).m != null) REC(g).forEach(function (w) { if (!ath || w === st.me) h += recHtml(d, s, w); }); });
+    if (!ath) h += condHtml(d, s);
     h += '</article>';
   });
-  if (sess.length && !ath) h += condHtml(d);
   if (day.gym) h += '<div class="gym">' + boldNames(day.gym) + '</div>';
   h += '<div class="motto">“' + esc(day.motto) + '”</div></div>';
   var demoB = window.ThemisGitHub && !window.ThemisGitHub.connected() && st.role !== 'athlete' ? '<div class="demo-b"><span>' + T('demo_line') + '</span><a class="btn sm pri" href="#connect">' + T('demo_btn') + '</a></div>' : '';
@@ -552,7 +574,7 @@ function planSessions(w, a, b) {  // sessions planned for athlete w between date
 }
 function logsOf(w, a, b) { return Object.keys(LOG).map(function (k) { return LOG[k]; }).filter(function (l) { return l.w === w && l.d >= a && l.d <= b; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : (x.s < y.s ? -1 : 1); }); }
 function entries(w) {  // every recorded key-set time of athlete w
-  var out = []; logsOf(w, '0', '9').forEach(function (l) { Object.keys(l.sets || {}).forEach(function (bi) { var e = l.sets[bi], sx = stats(e.raw); if (sx) out.push({ d: l.d, s: l.s, fn: e.fn, t: e.t || e.fn, key: e.key || '', raw: e.raw, n: sx.n, avg: sx.avg, best: sx.best, hit: !!(DAY[l.d] || {}).hit, feel: l.feel, rpe: l.rpe }); }); });
+  var out = []; logsOf(w, '0', '9').forEach(function (l) { Object.keys(l.sets || {}).forEach(function (bi) { var e = l.sets[bi], sx = stats(e.raw); if (sx) out.push({ d: l.d, s: l.s, fn: e.fn, t: e.t || e.fn, key: e.key || '', raw: e.raw, n: sx.n, avg: sx.avg, best: sx.best, hit: !!cond(l.d, l.s).hit, feel: l.feel, rpe: l.rpe }); }); });
   return out;
 }
 function durOf(l) { var day = IDX[st.lg][l.d]; if (!day) return 0; var s = day.ss.filter(function (x) { return x.s === l.s; })[0]; if (!s || A(s, G(l.w)).dur == null) return 0; return A(s, G(l.w)).dur * (l.att === 'part' ? 0.5 : l.att === 'no' ? 0 : 1); }
@@ -564,7 +586,7 @@ function summary(w, a, b) {
     if (l.att === 'no') r.abs++; r.km += mOf(l) / 1000;
     if (l.rpe != null && l.att !== 'no') { r.rpe += l.rpe; r.rpeN++; var ld = l.rpe * durOf(l); r.load += ld; r.daily[l.d] = (r.daily[l.d] || 0) + ld; }
     if (l.feel != null && l.att !== 'no') { r.feel += l.feel; r.feelN++; }
-    if ((DAY[l.d] || {}).hit) r.wx++;
+    if (cond(l.d, l.s).hit) r.wx++;
   });
   r.rpe = r.rpeN ? r.rpe / r.rpeN : null; r.feel = r.feelN ? r.feel / r.feelN : null;
   var n = Math.round((pd(b) - pd(a)) / 864e5) + 1, vals = []; for (var i = 0; i < n; i++) vals.push(r.daily[addD(a, i)] || 0);
@@ -608,10 +630,11 @@ function whoSeg() { return '<span class="seg">' + WHO().map(function (w) { retur
 function viewAth() {
   var w = st.who, P = prof(w), today = iso(new Date()), h = banner() + (st.role === 'athlete' ? '' : '<div class="row">' + whoSeg() + '</div>');
   var ls = logsOf(w, '0', '9'), s28 = summary(w, addD(today, -27), today), nm = nextMeet(w, today), en = entries(w);
-  h += '<div class="card"><div class="hero-n">' + esc(T(w).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + '</div>' + (P.born || P.ev ? '<div>' + [P.born ? T('born') + ' ' + P.born : '', P.ev].filter(Boolean).join(' · ') + '</div>' : '');
+  h += '<div class="card"><div class="hero-n">' + esc((AT().full[w] || T(w)).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + '</div>' + (P.born || P.ev ? '<div>' + [P.born ? T('born') + ' ' + P.born : '', P.ev].filter(Boolean).join(' · ') + '</div>' : '');
   if (Object.keys(P.pb).length) h += '<div><span class="lab">' + T('pbs') + ':</span> <b>' + Object.keys(P.pb).map(function (e) { return esc(e) + ' ' + fmtT(P.pb[e]); }).join(' · ') + '</b></div>';
   if (P.gtxt) h += '<div><span class="lab">' + T('goals') + ':</span> <b>' + esc(P.gtxt) + '</b></div>';
   if (nm) h += '<div><span class="lab">' + T('next') + ':</span> <b>' + esc(nm.n) + '</b>, ' + dm(nm.a) + ' — ' + T('indays', { n: Math.round((pd(nm.a) - pd(today)) / 864e5) }) + '</div>';
+  if (AT().guest.indexOf(w) >= 0) h += '<div class="fld"><span class="lab">' + T('trains_with') + '</span><span class="seg">' + GRPS().map(function (g) { return '<button type="button" data-act="rgrp" data-w="' + esc(w) + '" data-v="' + esc(g) + '" class="' + (G(w) === g ? 'on' : '') + '"' + (db && st.role !== 'athlete' ? '' : ' disabled') + '>' + esc(T('g' + g)) + '</button>'; }).join('') + '</span></div>';
   h += '<div class="tiles"><div class="tile"><b>' + ls.length + '</b><span>' + T('logged') + '</span></div><div class="tile"><b>' + (s28.rpe == null ? '–' : fmt1(s28.rpe)) + '</b><span>' + T('rpe28') + '</span></div><div class="tile"><b>' + (s28.feel == null ? '–' : fmt1(s28.feel)) + '</b><span>' + T('feel28') + '</span></div><div class="tile"><b>' + en.length + '</b><span>' + T('keyc') + '</span></div></div></div>';
   // key sets
   h += '<div class="card"><h2>' + T('keyc') + '</h2>';
@@ -623,7 +646,7 @@ function viewAth() {
     h += '<div class="calc">' + esc(f.a[f.a.length - 1].key) + '</div>';
     h += lineChart(f.a.map(function (e) { return { x: e.d, y: e.avg, hollow: e.hit, tip: T('avg') + ' ' + fmtT(e.avg) + ' · ' + T('best') + ' ' + fmtT(e.best) + ' (n=' + e.n + ')' }; }), { fmt: fmtT, label: f.t }) + '<div class="calc">' + T('keyh') + '</div>';
     h += '<h2>' + T('allent') + '</h2><div class="tw"><table class="t"><tr><th>' + T('date') + '</th><th>' + T('set') + '</th><th>' + T('avg') + '</th><th>' + T('best') + '</th><th>' + T('raw') + '</th><th>RPE</th><th>' + T('feel').split(' (')[0] + '</th><th>' + T('wxs') + '</th></tr>';
-    en.slice().reverse().forEach(function (e) { var c = DAY[e.d] || {}; h += '<tr><td>' + dm(e.d) + '</td><td>' + esc(e.t) + '</td><td><b>' + fmtT(e.avg) + '</b></td><td>' + fmtT(e.best) + '</td><td>' + esc(e.raw) + '</td><td>' + (e.rpe == null ? '' : e.rpe) + '</td><td>' + (e.feel == null ? '' : e.feel) + '</td><td>' + esc((c.wx || []).map(function (k) { return T(k); }).join(', ')) + (c.hit ? ' ⚠' : '') + '</td></tr>'; });
+    en.slice().reverse().forEach(function (e) { var c = cond(e.d, e.s); h += '<tr><td>' + dm(e.d) + '</td><td>' + esc(e.t) + '</td><td><b>' + fmtT(e.avg) + '</b></td><td>' + fmtT(e.best) + '</td><td>' + esc(e.raw) + '</td><td>' + (e.rpe == null ? '' : e.rpe) + '</td><td>' + (e.feel == null ? '' : e.feel) + '</td><td>' + esc(condLine(c)) + '</td></tr>'; });
     h += '</table></div>';
   }
   h += '</div>';
@@ -632,8 +655,8 @@ function viewAth() {
   h += '<div class="card"><h2>' + T('rpec') + '</h2>';
   if (!lr.length && !lf.length) h += '<div class="empty">' + T('nolog') + '</div>';
   else {
-    if (lr.length) h += '<div class="lab">RPE 0-10</div>' + lineChart(lr.map(function (l) { return { x: l.d, y: l.rpe, hollow: !!(DAY[l.d] || {}).hit }; }), { min: 0, max: 10, fmt: function (v) { return String(Math.round(v)); }, label: 'RPE' });
-    if (lf.length) h += '<div class="lab">' + T('feel') + '</div>' + lineChart(lf.map(function (l) { return { x: l.d, y: l.feel, hollow: !!(DAY[l.d] || {}).hit }; }), { min: 1, max: 5, c: 's2', fmt: function (v) { return String(Math.round(v)); }, label: T('feel') });
+    if (lr.length) h += '<div class="lab">RPE 0-10</div>' + lineChart(lr.map(function (l) { return { x: l.d, y: l.rpe, hollow: !!cond(l.d, l.s).hit }; }), { min: 0, max: 10, fmt: function (v) { return String(Math.round(v)); }, label: 'RPE' });
+    if (lf.length) h += '<div class="lab">' + T('feel') + '</div>' + lineChart(lf.map(function (l) { return { x: l.d, y: l.feel, hollow: !!cond(l.d, l.s).hit }; }), { min: 1, max: 5, c: 's2', fmt: function (v) { return String(Math.round(v)); }, label: T('feel') });
   }
   h += '</div><div class="card"><h2>' + T('loadc') + '</h2>';
   if (!lr.length) h += '<div class="empty">' + T('nolog') + '</div>';
@@ -689,10 +712,10 @@ function viewRep() {
   h += '</div><h2>' + T('obs') + '</h2><ul class="ins">' + insights(w, P, s, sp, kc).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
   h += '<div class="card"><h2>' + T('keyt') + '</h2>';
   if (!kc.length) h += '<div class="empty">' + T('nokeys') + '</div>';
-  else { h += '<div class="tw"><table class="t"><tr><th>' + T('date') + '</th><th>' + T('set') + '</th><th>' + T('avg') + '</th><th>' + T('best') + '</th><th>' + T('vsprev') + '</th><th>RPE</th><th>' + T('feel').split(' (')[0] + '</th></tr>';
-    kc.forEach(function (k) { h += '<tr><td>' + dm(k.e.d) + '</td><td>' + esc(k.e.t) + '</td><td><b>' + fmtT(k.e.avg) + '</b></td><td>' + fmtT(k.e.best) + '</td><td>' + (k.d == null ? T('first') : '<span class="' + (k.d <= 0 ? 'tu' : 'td') + '">' + (k.d > 0 ? '+' : '−') + Math.abs(k.d).toFixed(2) + '</span>') + (k.e.hit ? ' ⚠' : '') + '</td><td>' + (k.e.rpe == null ? '' : k.e.rpe) + '</td><td>' + (k.e.feel == null ? '' : k.e.feel) + '</td></tr>'; }); h += '</table></div>'; }
+  else { h += '<div class="tw"><table class="t"><tr><th>' + T('date') + '</th><th>' + T('set') + '</th><th>' + T('avg') + '</th><th>' + T('best') + '</th><th>' + T('vsprev') + '</th><th>RPE</th><th>' + T('feel').split(' (')[0] + '</th><th>' + T('wxs') + '</th></tr>';
+    kc.forEach(function (k) { h += '<tr><td>' + dm(k.e.d) + '</td><td>' + esc(k.e.t) + '</td><td><b>' + fmtT(k.e.avg) + '</b></td><td>' + fmtT(k.e.best) + '</td><td>' + (k.d == null ? T('first') : '<span class="' + (k.d <= 0 ? 'tu' : 'td') + '">' + (k.d > 0 ? '+' : '−') + Math.abs(k.d).toFixed(2) + '</span>') + (k.e.hit ? ' ⚠' : '') + '</td><td>' + (k.e.rpe == null ? '' : k.e.rpe) + '</td><td>' + (k.e.feel == null ? '' : k.e.feel) + '</td><td>' + esc(condLine(cond(k.e.d, k.e.s))) + '</td></tr>'; }); h += '</table></div>'; }
   var lr = logsOf(w, P.a, P.b).filter(function (l) { return l.rpe != null && l.att !== 'no'; });
-  if (lr.length > 1) h += '<div class="lab">RPE 0-10</div>' + lineChart(lr.map(function (l) { return { x: l.d, y: l.rpe, hollow: !!(DAY[l.d] || {}).hit }; }), { min: 0, max: 10, fmt: function (v) { return String(Math.round(v)); }, label: 'RPE' });
+  if (lr.length > 1) h += '<div class="lab">RPE 0-10</div>' + lineChart(lr.map(function (l) { return { x: l.d, y: l.rpe, hollow: !!cond(l.d, l.s).hit }; }), { min: 0, max: 10, fmt: function (v) { return String(Math.round(v)); }, label: 'RPE' });
   h += '</div>';
   return h;
 }
@@ -829,7 +852,7 @@ function ownOnly(o) {   // an athlete's export holds that athlete's entries only
   o.data = out; o.athlete = st.me; return o;
 }
 function athMay(a, t) {   // what a click may do in athlete mode: nothing that reads or changes somebody else's entries
-  if (a === 'who' || a === 'swap' || a === 'unswap' || a === 'swapnb' || a === 'alttab' || a === 'alt' || a === 'wx' || a === 'ask' || a === 'per' || a === 'pgo') return a === 'per' || a === 'pgo' ? st.view === 'athletes' : false;
+  if (a === 'who' || a === 'swap' || a === 'unswap' || a === 'swapnb' || a === 'alttab' || a === 'alt' || a === 'wx' || a === 'cnd' || a === 'rgrp' || a === 'ask' || a === 'per' || a === 'pgo') return a === 'per' || a === 'pgo' ? st.view === 'athletes' : false;
   if (a === 'seg') return t.dataset.name.split('~')[2] === st.me;
   if (a === 'rec') return t.dataset.id.split('~')[2] === st.me;
   if (a === 'delrace') return !!RACE[t.dataset.id] && RACE[t.dataset.id].w === st.me;
@@ -883,7 +906,7 @@ function logDoc(d, s, w) { var id = logId(d, s, w); if (!LOG[id]) LOG[id] = { d:
 function loadAlt() { if (ALT[st.lg] || st.altLoading) return; st.altLoading = true; getJson('alt-' + st.lg + '.json').then(function (j) { ALT[st.lg] = j; st.altLoading = false; render(); }, function () { st.altLoading = false; }); }
 document.addEventListener('click', function (ev) {
   if (ev.target.id === 'datepick') { try { ev.target.showPicker(); } catch (e) {} return; }
-  var rh = ev.target.closest('.rec > h3'); if (rh) { var rn = rh.parentNode.querySelector('[data-name]'); if (rn) { st.openRec[rn.dataset.name.split('~').slice(0, 3).join('~')] = false; render(); } return; }   // tap the title of an open record box to shut it
+  var rh = ev.target.closest('.rec > h3'); if (rh) { if (rh.dataset.act === 'cnd') { st.openRec['c~' + rh.dataset.id] = false; render(); return; } var rn = rh.parentNode.querySelector('[data-name]'); if (rn) { st.openRec[rn.dataset.name.split('~').slice(0, 3).join('~')] = false; render(); } return; }   // tap the title of an open record box to shut it
   var t = ev.target.closest('[data-act]'); if (!t) return; var a = t.dataset.act;
   if (st.role === 'athlete' && !athMay(a, t)) return;
   if (a === 'pinok') { pinOk(); return; }
@@ -896,6 +919,8 @@ document.addEventListener('click', function (ev) {
   else if (a === 'today') st.date = clampDate(iso(new Date()));
   else if (a === 'date') { st.date = t.dataset.d; if (t.dataset.view) location.hash = t.dataset.view; }
   else if (a === 'who') { st.who = t.dataset.v; persist(); }
+  else if (a === 'rgrp') { var rd = DAY.roster = DAY.roster || {}; rd.groups = rd.groups || {}; rd.groups[t.dataset.w] = t.dataset.v; touch('day', 'roster', rd); }
+  else if (a === 'cnd') { st.openRec['c~' + t.dataset.id] = !st.openRec['c~' + t.dataset.id]; }
   else if (a === 'per') { st.per = t.dataset.v; }
   else if (a === 'pgo') { var P = period(); st.perKey = st.per === 'week' ? addD(P.a, 7 * +t.dataset.n) : iso(new Date(pd(P.a).getFullYear(), pd(P.a).getMonth() + +t.dataset.n, 1)); }
   else if (a === 'alt') { st.openAlt[t.dataset.id] = !st.openAlt[t.dataset.id]; loadAlt(); loadNb(); }
@@ -910,11 +935,11 @@ document.addEventListener('click', function (ev) {
     var alt = a === 'swap' ? ALT[st.lg][hit.ak][+t.dataset.ai] : null;
     if (a === 'swapnb') { var nx = (NB || []).filter(function (x) { return x.id === t.dataset.nb; })[0]; if (!nx) return; alt = { fn: nx.id, t: nbTitle(nx), m: nx.m != null ? nx.m : 0, key: '', r: nbRows(nx), nb: 1, mu: nx.m == null ? 1 : 0 }; }
     targets(hit.sec, hit.g).forEach(function (w) { var l = logDoc(parts[0], s.s, w); l.swap = l.swap || {}; if (alt) { l.swap[hit.b.bi] = { fn: alt.fn, t: alt.t, m: alt.m, key: alt.key, r: alt.r, lg: st.lg }; if (alt.targets) l.swap[hit.b.bi].tg = alt.targets; if (alt.sendoff2 || alt.so2) l.swap[hit.b.bi].so2 = alt.sendoff2 || alt.so2; if (alt.nb) { l.swap[hit.b.bi].nb = 1; if (alt.mu) l.swap[hit.b.bi].mu = 1; } } else delete l.swap[hit.b.bi]; if (l.sets) delete l.sets[hit.b.bi]; touch('log', logId(parts[0], s.s, w), l);
-      MEM(w).forEach(function (m) { var ml = LOG[logId(parts[0], s.s, m)]; if (m !== w && ml && ml.sets && ml.sets[hit.b.bi]) { delete ml.sets[hit.b.bi]; touch('log', logId(parts[0], s.s, m), ml); } }); });
+      REC(w).forEach(function (m) { var ml = LOG[logId(parts[0], s.s, m)]; if (m !== w && ml && ml.sets && ml.sets[hit.b.bi]) { delete ml.sets[hit.b.bi]; touch('log', logId(parts[0], s.s, m), ml); } }); });
     st.openAlt[id] = false;
   }
   else if (a === 'seg') { var n = t.dataset.name.split('~'), l = logDoc(n[0], n[1], n[2]), f = n[3], v = f === 'att' ? t.dataset.v : +t.dataset.v; if (l[f] === v) delete l[f]; else l[f] = v; touch('log', logId(n[0], n[1], n[2]), l); }
-  else if (a === 'wx') { var c = DAY[st.date] = DAY[st.date] || {}; c.wx = c.wx || []; var k = c.wx.indexOf(t.dataset.v); if (k >= 0) c.wx.splice(k, 1); else c.wx.push(t.dataset.v); touch('day', st.date, c); }
+  else if (a === 'wx') { var cs = t.dataset.id.split('~'), c = condDoc(cs[0], cs[1]); c.wx = c.wx || []; var k = c.wx.indexOf(t.dataset.v); if (k >= 0) c.wx.splice(k, 1); else c.wx.push(t.dataset.v); touch('day', cid(cs[0], cs[1]), c); }
   else if (a === 'addrace') { var sec = parseTimes(document.getElementById('r_t').value)[0]; if (!sec) { document.getElementById('r_t').focus(); return; } var rid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); RACE[rid] = { w: st.who, d: document.getElementById('r_d').value, ev: document.getElementById('r_ev').value, meet: document.getElementById('r_meet').value, sec: sec }; touch('races', rid, RACE[rid]); }
   else if (a === 'delrace') { if (st.delAsk !== t.dataset.id) st.delAsk = t.dataset.id; else { var did = t.dataset.id; delete RACE[did]; st.delAsk = null; if (db) Store.remove('races', did).catch(function () { setSave(T('nosave'), true); }); } }
   else if (a === 'role') {
@@ -954,7 +979,7 @@ document.addEventListener('input', function (ev) {
     if (k === 'note') l.note = t.value; else if (k === 'extra') l.extra = t.value;
     else { var bi = t.dataset.bi, kb = keyBlocks(n[0], dayOf(n[0]).ss.filter(function (s) { return s.s === n[1]; })[0], n[2]).filter(function (x) { return String(x.bi) === bi; })[0]; l.sets = l.sets || {}; if (t.value.trim()) l.sets[bi] = { raw: t.value, fn: kb.fn, t: kb.t, key: kb.key }; else delete l.sets[bi]; var c = document.getElementById('c_' + t.dataset.base + '_' + bi); if (c) c.textContent = calcTxt(stats(t.value)); }
     touch('log', logId(n[0], n[1], n[2]), l);
-  } else { var c2 = DAY[st.date] = DAY[st.date] || {}; if (k === 'air' || k === 'water') { if (t.value === '') delete c2[k]; else c2[k] = +t.value; } else if (k === 'hit') c2.hit = t.checked; else if (k === 'dnote') c2.note = t.value; touch('day', st.date, c2); }
+  } else if (t.dataset.cs) { var cs = t.dataset.cs.split('~'), c2 = condDoc(cs[0], cs[1]); if (k === 'air' || k === 'water') { if (t.value === '') delete c2[k]; else c2[k] = +t.value; } else if (k === 'hit') c2.hit = t.checked; else if (k === 'dnote') c2.note = t.value; touch('day', cid(cs[0], cs[1]), c2); }
 });
 document.addEventListener('change', function (ev) {
   var t = ev.target; if (t.id === 'datepick' && t.value) { st.date = clampDate(t.value); render(); } else if (t.id === 'fam') { st.fam[st.who] = t.value; render(); } else if (t.id === 'nbg') { st.nbg = t.value; render(); }
@@ -985,7 +1010,7 @@ function loadPlan() {
   var lg = st.lg; if (PLAN[lg]) { route(); return; }
   getJson('plan-' + lg + '.json').then(function (j) {
     var sb = document.getElementById('hdsub'), pv = priv(); if (sb) sb.textContent = j.demo ? 'Demo' : (pv.subtitle || sb.textContent);
-    PLAN[lg] = j; IDX[lg] = {}; j.days.forEach(function (d) { IDX[lg][d.d] = d; }); ATHS[lg] = scanAth(j);
+    PLAN[lg] = j; IDX[lg] = {}; j.days.forEach(function (d) { IDX[lg][d.d] = d; }); ATHS[lg] = scanAth(j, lg);
     if (WHO().indexOf(st.who) < 0) st.who = WHO()[0]; if (st.role === 'athlete' && WHO().indexOf(st.me) < 0) { st.role = 'coach'; st.me = null; }
     if (!st.date) st.date = clampDate(iso(new Date()));
     route();

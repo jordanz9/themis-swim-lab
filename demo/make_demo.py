@@ -133,6 +133,7 @@ def plan(lg):
             "groups": {"AM": {"name": names["AM"], "group": t["stroke"], "members": ["AM"]},
                        "AX": {"name": " + ".join(names[k] for k in ("AX", "MV", "ML")), "group": t["dist"], "members": ["AX", "MV", "ML"],
                               "member_names": {k: names[k] for k in ("AX", "MV", "ML")}}},
+            "roster": [{"id": "MF", "name": "M.F.", "group": "AM"}],
             "hdr_past": {}, "ladder": []}
 
 

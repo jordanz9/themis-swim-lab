@@ -83,6 +83,13 @@ def private_terms(folder, terms_file):
                     times.update(fmt_time(v) for v in (p.get(k) or {}).values())
                 if p.get("born"):
                     names.add(str(p["born"]) + "-")          # a date of birth written as YYYY-..
+            for x in (j.get("roster") or []):                 # swimmers outside the plan: names and best times are private too
+                for v in ("name", "full"):
+                    vals = x.get(v).values() if isinstance(x.get(v), dict) else [x.get(v) or ""]
+                    for full in vals:
+                        names.update(w for w in full.split() if len(w.strip(".")) >= 4)
+                for k in ("pb", "goal"):
+                    times.update(fmt_time(v) for v in ((x.get("profile") or {}).get(k) or {}).values())
             for k in ("subtitle", "coachLine"):
                 for w in re.findall(r"[^\W\d_]{5,}", j.get(k) or ""):
                     if w.lower() not in ("swimming", "coach", "themis", "greece"):
